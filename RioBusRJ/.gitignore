@@ -1,0 +1,26 @@
+# Android Studio e Gradle
+*.iml
+.idea/
+.gradle/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuração e credenciais locais
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+
+# Artefatos e logs
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.log
+release-sha256.txt

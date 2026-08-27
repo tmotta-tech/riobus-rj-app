@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RioBus RJ</string>
+
+
+    <!-- Ações (contentDescription) -->
+    <string name="acao_minha_localizacao">Centralizar na minha localização</string>
+    <string name="acao_atualizar">Atualizar agora</string>
+    <string name="acao_escolher_linhas">Escolher linhas</string>
+    <string name="acao_ocultar_inativos">Ocultar ônibus parados</string>
+    <string name="acao_mostrar_inativos">Mostrar ônibus parados</string>
+    <string name="acao_remover_linha">Remover %1$s</string>
+
+    <!-- Estado vazio (primeira execução) -->
+    <string name="vazio_titulo">Nenhuma linha ainda</string>
+    <string name="vazio_desc">Escolha as linhas que você usa. Os ônibus aparecem no mapa em tempo real, cada linha com sua cor.</string>
+    <string name="vazio_botao">Escolher linhas</string>
+
+    <!-- Seletor -->
+    <string name="seletor_busca_placeholder">Número da linha ou destino</string>
+    <string name="seletor_sem_resultado">Nenhuma linha encontrada para \"%1$s\"</string>
+    <string name="seletor_concluir">Concluir</string>
+    <string name="seletor_opcoes">Opções</string>
+    <string name="seletor_sec_brt">BRT</string>
+    <string name="seletor_sec_municipal">Ônibus do Rio</string>
+    <string name="seletor_sec_intermunicipal">Intermunicipais (Niterói, Caxias…)</string>
+    <string name="seletor_brt_todos">Todos os corredores BRT</string>
+    <string name="seletor_brt_todos_desc">TransOeste, TransCarioca e TransOlímpica</string>
+    <string name="seletor_adicionar">Adicionar</string>
+    <string name="seletor_remover">Remover</string>
+    <string name="seletor_download_titulo">Download em dados móveis</string>
+    <string name="seletor_download_mensagem">Você está em dados móveis. O catálogo com os nomes das linhas tem cerca de 25 MB. Baixar mesmo assim?</string>
+    <string name="seletor_baixar">Baixar</string>
+    <string name="seletor_agora_nao">Agora não</string>
+
+    <!-- Crash -->
+    <string name="crash_titulo">O app fechou inesperadamente</string>
+    <string name="crash_msg">Encontramos um relatório do último fechamento. Quer compartilhar para ajudar a corrigir? Nenhum dado pessoal é incluído.</string>
+    <string name="crash_compartilhar">Compartilhar</string>
+    <string name="crash_descartar">Descartar</string>
+
+    <!-- Mensagens do estado (resolvidas a partir de MensagemUi) -->
+    <plurals name="msg_limite_linhas">
+        <item quantity="one">Você pode acompanhar até %1$d linha por vez</item>
+        <item quantity="other">Você pode acompanhar até %1$d linhas por vez</item>
+    </plurals>
+    <string name="msg_falha_fonte">Falha ao consultar uma das fontes — tentando de novo no próximo ciclo</string>
+    <plurals name="msg_catalogo_atualizado">
+        <item quantity="one">Catálogo municipal atualizado (%1$d linha)</item>
+        <item quantity="other">Catálogo municipal atualizado (%1$d linhas)</item>
+    </plurals>
+    <string name="msg_falha_catalogo">Falha ao baixar catálogo: %1$s</string>
+    <string name="msg_falha_catalogo_motivo_padrao">erro de rede</string>
+    <string name="msg_sem_operadoras_novas">Nenhuma operadora nova encontrada</string>
+    <string name="msg_operadoras_novas">Novas operadoras: %1$s</string>
+    <string name="msg_guia_indisponivel">Paradas e horários ainda não estão disponíveis para esta linha</string>
+    <string name="msg_onibus_chegando">Linha %1$s chegando perto de %2$s</string>
+
+    <!-- Rótulos do cabeçalho do mapa -->
+    <string name="cabecalho_ao_vivo">AO VIVO</string>
+    <string name="cabecalho_buscando">BUSCANDO</string>
+    <string name="cabecalho_sinal_atrasado">SINAL ATRASADO</string>
+    <string name="cabecalho_sem_conexao">SEM CONEXÃO</string>
+    <string name="cabecalho_em_espera">EM ESPERA</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Segurança de rede:
+  - HTTPS obrigatório para TODO o tráfego (cleartext bloqueado globalmente).
+  - Confia apenas nas CAs do sistema (bloqueia CAs instaladas pelo usuário,
+    dificultando MITM com proxy em release).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

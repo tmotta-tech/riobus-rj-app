@@ -1,0 +1,20 @@
+# Copie este arquivo para local.properties e preencha.
+# NUNCA comite local.properties (já está no .gitignore).
+#
+# Crie a chave em https://console.cloud.google.com (Maps SDK for Android) e
+# RESTRINJA a chave: tipo "Android apps", com o package br.com.riobusrj e o
+# SHA-1 do seu certificado de assinatura. Sem restrição, a chave pode ser
+# extraída do APK e usada por terceiros gerando cobrança na sua conta.
+MAPS_API_KEY=SUA_CHAVE_AQUI
+
+# Chave separada para testes internal. Restrinja ao package
+# br.com.riobusrj.internal e ao SHA-1 do certificado debug. Nao reutilize nem
+# amplie a chave de producao. Vazia, permite o build mas nao autentica o mapa.
+MAPS_API_KEY_INTERNAL=
+
+# Somente para fallback direto em builds debug. O app de release usa os
+# segredos configurados no Cloudflare Worker e nunca os inclui no APK.
+
+
+
+sdk.dir=/caminho/para/Android/Sdk

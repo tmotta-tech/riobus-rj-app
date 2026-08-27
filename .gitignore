@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# RioBus RJ — monorepo (app Android + Cloudflare Worker)
+# ---------------------------------------------------------------------------
+
+# === Credenciais — NUNCA versionar ========================================
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# === Android / Gradle =====================================================
+.gradle/
+build/
+**/build/
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties.bak
+
+# === Artefatos de build ===================================================
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+release-sha256.txt
+
+# === Trabalho descartavel =================================================
+_to_delete/
+*.log
+*.cpuprofile
+*.tmp
+*.tmp.json
+
+# === SO / editor ==========================================================
+.DS_Store
+Thumbs.db
+desktop.ini
