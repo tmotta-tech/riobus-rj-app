@@ -47,3 +47,4 @@ if ($failures.Count -gt 0) {
 }
 
 Write-Host "Public boundary fixtures passed"
+exit 0

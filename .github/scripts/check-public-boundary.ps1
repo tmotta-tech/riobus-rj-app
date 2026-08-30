@@ -62,3 +62,4 @@ if ($failures.Count -gt 0) {
 }
 
 Write-Host "Public boundary check passed ($($commits.Count) commit(s) scanned)"
+exit 0
