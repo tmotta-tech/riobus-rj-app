@@ -1,9 +1,20 @@
 # RioBus RJ
 
+[![Validacao](https://github.com/tmotta-tech/riobus-rj-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tmotta-tech/riobus-rj-app/actions/workflows/ci.yml)
+
 App Android que mostra, em tempo real, a posição dos ônibus municipais e do BRT
 do Rio de Janeiro — direto dos feeds abertos da Prefeitura, sem intermediário.
 
 Kotlin · Jetpack Compose · Coroutines · Google Maps · 124 testes unitários
+
+---
+
+## Escopo público
+
+Esta versão de portfólio usa somente os feeds abertos de SPPO, BRT e GTFS. Integrações
+privadas, infraestrutura operacional e artefatos instaláveis ficam fora deste
+repositório. O CI verifica todo o histórico para impedir que essa fronteira seja
+rompida por engano.
 
 ---
 
