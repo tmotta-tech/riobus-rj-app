@@ -32,6 +32,7 @@ internal object LinhaDeepLinkParser {
         val (fonte, codigo) = when (linha) {
             is LinhaSelecionada.Sppo -> "sppo" to linha.codigo
             is LinhaSelecionada.Brt -> "brt" to (linha.codigo ?: return null)
+            is LinhaSelecionada.Detro -> return null
         }
         val codigoNormalizado = codigo.trim().uppercase()
         if (!codigoValido.matches(codigoNormalizado)) return null

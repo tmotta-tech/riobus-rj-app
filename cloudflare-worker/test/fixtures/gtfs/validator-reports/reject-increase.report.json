@@ -1,0 +1,7 @@
+{
+  "notices": [
+    { "code": "trip_distance_exceeds_shape_distance", "severity": "ERROR", "totalNotices": 900, "sampleNotices": [] }
+  ],
+  "validationTimeSeconds": 41.0,
+  "memoryUsageRecords": []
+}

@@ -1,13 +1,6 @@
 package br.com.riobusrj.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -31,17 +31,13 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.riobusrj.R
 import br.com.riobusrj.data.model.Veiculo
-import br.com.riobusrj.ui.theme.LocalReducedMotion
 import br.com.riobusrj.ui.theme.LocalRioBusEscuro
 import br.com.riobusrj.ui.theme.LocalRioBusTokens
 import br.com.riobusrj.ui.theme.RioBusType
@@ -61,7 +56,7 @@ import br.com.riobusrj.util.CoresLinha
 
 /**
  * Camadas desenhadas SOBRE o mapa: cartão do veículo, faixa de exceção,
- * estado de primeiro uso, barra inferior e o anel do veículo selecionado.
+ * estado de primeiro uso e barra inferior.
  * Ficam separadas de MapScreen para que a tela cuide só de estado e câmera.
  */
 
@@ -119,19 +114,20 @@ internal fun CartaoVeiculo(
                 )
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(
-                        tituloDaLinha(veiculo),
+                        nomeDaLinha(veiculo)
+                            ?: stringResource(R.string.mapa_linha, veiculo.linhaCodigo),
                         style = RioBusType.tituloCartao,
                         color = if (semConexao) tokens.textSecondary else tokens.ink,
                         maxLines = 1
                     )
                     TextoSecundario(subtituloVeiculo(veiculo, semConexao), estilo = RioBusType.corpoCartao)
                 }
-                IconeFechar(descricao = "Fechar veículo", onClick = onFechar)
+                IconeFechar(descricao = stringResource(R.string.veiculo_fechar), onClick = onFechar)
             }
             if (semConexao) {
                 RodapeNota(
                     icone = Icons.Default.History,
-                    texto = "Velocidade e rumo indisponíveis sem sinal",
+                    texto = stringResource(R.string.veiculo_sem_metricas),
                     cor = tokens.alertOnSurfaceVariant,
                     fundo = tokens.alertFooter
                 )
@@ -142,11 +138,12 @@ internal fun CartaoVeiculo(
     }
 }
 
+@Composable
 private fun subtituloVeiculo(veiculo: Veiculo, semConexao: Boolean): String = when {
     semConexao -> "${veiculo.prefixo} · posição de ${horaCompleta(veiculo.recebidoEmMs)}"
-    else -> {
-        val sentido = veiculo.sentido?.takeIf { it.isNotBlank() }
-        "prefixo ${veiculo.prefixo} · " + (sentido?.let { "sentido $it" } ?: "sentido indisponível")
+    else -> when (val sentido = veiculo.sentido?.takeIf { it.isNotBlank() }) {
+        null -> stringResource(R.string.veiculo_prefixo_sem_sentido, veiculo.prefixo)
+        else -> stringResource(R.string.veiculo_prefixo_sentido, veiculo.prefixo, sentido)
     }
 }
 
@@ -158,7 +155,7 @@ private fun ColunasMetricas(veiculo: Veiculo) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(tokens.divider))
         Row(Modifier.fillMaxWidth()) {
             ColunaMetrica(
-                rotulo = "NA POSIÇÃO",
+                rotulo = stringResource(R.string.metrica_na_posicao),
                 valor = ping?.let { "${it.first}${it.second}" } ?: "—",
                 modifier = Modifier.weight(1f),
                 trailing = {
@@ -170,14 +167,14 @@ private fun ColunasMetricas(veiculo: Veiculo) {
             )
             DivisorVertical(altura = 58.dp)
             ColunaMetrica(
-                rotulo = "VELOCIDADE",
+                rotulo = stringResource(R.string.metrica_velocidade),
                 valor = veiculo.velocidadeKmh?.let { "${it.toInt()}" } ?: "—",
-                unidade = veiculo.velocidadeKmh?.let { "km/h" },
+                unidade = veiculo.velocidadeKmh?.let { stringResource(R.string.metrica_unidade_kmh) },
                 modifier = Modifier.weight(1f)
             )
             DivisorVertical(altura = 58.dp)
             ColunaMetrica(
-                rotulo = "ÚLTIMO PING",
+                rotulo = stringResource(rotuloPing(veiculo)),
                 valor = horaCompleta(veiculo.recebidoEmMs),
                 modifier = Modifier.weight(1f)
             )
@@ -210,6 +207,7 @@ private fun ColunaMetrica(
 internal fun CartaoSemVeiculos(
     rotuloLinha: String,
     descricao: String,
+    falhaConsulta: Boolean,
     onFechar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -236,14 +234,23 @@ internal fun CartaoSemVeiculos(
                     altura = 48.dp
                 )
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text("Nenhum ônibus no ar", style = RioBusType.tituloCartao, color = tokens.ink, maxLines = 1)
+                    Text(
+                        stringResource(
+                            if (falhaConsulta) R.string.mapa_consulta_falhou else R.string.mapa_sem_veiculos
+                        ),
+                        style = RioBusType.tituloCartao,
+                        color = tokens.ink,
+                        maxLines = 1
+                    )
                     TextoSecundario(descricao, estilo = RioBusType.corpoCartao)
                 }
-                IconeFechar(descricao = "Fechar aviso", onClick = onFechar)
+                IconeFechar(descricao = stringResource(R.string.mapa_fechar_aviso), onClick = onFechar)
             }
             RodapeNota(
-                icone = Icons.Default.Schedule,
-                texto = "Fora do horário de operação ou sem GPS na frota",
+                icone = if (falhaConsulta) Icons.Default.Refresh else Icons.Default.Schedule,
+                texto = stringResource(
+                    if (falhaConsulta) R.string.mapa_consulta_tentar_novamente else R.string.mapa_sem_veiculos_desc
+                ),
                 cor = tokens.textSecondary,
                 fundo = tokens.cardAlt.copy(alpha = .45f)
             )
@@ -258,9 +265,9 @@ private fun IconeFechar(descricao: String, onClick: () -> Unit) {
         null,
         tint = LocalRioBusTokens.current.textMuted,
         modifier = Modifier
-            .size(36.dp)
+            .size(48.dp)
             .clickable(onClick = onClick)
-            .padding(8.dp)
+            .padding(12.dp)
             .semantics { contentDescription = descricao }
     )
 }
@@ -309,18 +316,18 @@ internal fun FaixaSemConexao(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Mostrando a última posição conhecida",
+                    stringResource(R.string.mapa_ultima_posicao),
                     style = TituloFaixa,
                     color = tokens.alertOnSurface,
                     maxLines = 2
                 )
                 TextoSecundario(
-                    buildString {
-                        append("atualizado ")
-                        append(ultimaAtualizacaoMs?.let(::tempoDesde) ?: "há pouco")
-                        if (proximaTentativaSegundos != null) {
-                            append(" · nova tentativa em $proximaTentativaSegundos s")
-                        }
+                    run {
+                        val quando = ultimaAtualizacaoMs?.let { tempoDesde(it) }
+                            ?: stringResource(R.string.tempo_ha_pouco)
+                        val base = stringResource(R.string.tempo_atualizado, quando)
+                        if (proximaTentativaSegundos == null) base
+                        else stringResource(R.string.mapa_nova_tentativa, base, proximaTentativaSegundos)
                     },
                     cor = tokens.alertOnSurfaceVariant,
                     linhas = 2
@@ -328,7 +335,7 @@ internal fun FaixaSemConexao(
             }
             Spacer(Modifier.width(10.dp))
             BotaoCompacto(
-                texto = "Tentar",
+                texto = stringResource(R.string.mapa_tentar),
                 icone = Icons.Default.Refresh,
                 onClick = onTentar,
                 cor = tokens.alertAction,
@@ -339,13 +346,13 @@ internal fun FaixaSemConexao(
 }
 
 /**
- * Primeiro uso (tela 6b). A permissão de localização é oferecida aqui, num
- * cartão à parte — nunca num diálogo do sistema logo na abertura.
+ * Primeiro uso (6a/6b). O botão "Escolher linhas" mora na barra inferior, ao
+ * alcance do polegar; o cartão só explica. A permissão de localização é
+ * oferecida num cartão à parte — nunca num diálogo do sistema na abertura.
  */
 @Composable
 internal fun CartaoPrimeiroUso(
     temPermissaoLocal: Boolean,
-    onEscolher: () -> Unit,
     onAtivarLocal: () -> Unit,
     corDestaque: Color,
     modifier: Modifier = Modifier
@@ -364,7 +371,7 @@ internal fun CartaoPrimeiroUso(
             ) {
                 Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(52.dp).background(tokens.cardAlt, CircleShape))
-                    SetaLinha(cor = corDestaque, rumoGraus = 35f, largura = 24.dp, altura = 28.dp)
+                    Gota(cor = corDestaque, lado = 24.dp, rumoGraus = 35f, contorno = 2.5.dp, miolo = 8.dp)
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -380,13 +387,6 @@ internal fun CartaoPrimeiroUso(
                     color = tokens.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(250.dp)
-                )
-                Spacer(Modifier.height(20.dp))
-                BotaoPrimario(
-                    texto = stringResource(R.string.vazio_botao),
-                    icone = Icons.Default.Add,
-                    onClick = onEscolher,
-                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -404,18 +404,21 @@ internal fun CartaoPrimeiroUso(
                         modifier = Modifier.size(22.dp)
                     )
                     Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                        Text("Localização desligada", style = TituloFaixa, color = tokens.ink)
-                        TextoSecundario("para centralizar o mapa em você")
+                        Text(stringResource(R.string.local_desligada), style = TituloFaixa, color = tokens.ink)
+                        TextoSecundario(stringResource(R.string.local_para_centralizar))
                     }
+                    // semantics{} nao e escopo @Composable: o texto sai antes.
+                    val descricaoAtivar = stringResource(R.string.local_ativar)
                     Text(
-                        "Ativar",
+                        stringResource(R.string.local_ativar_curto),
                         style = RioBusType.acao.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                         color = tokens.ink,
                         textDecoration = TextDecoration.Underline,
                         modifier = Modifier
                             .clickable(onClick = onAtivarLocal)
-                            .padding(8.dp)
-                            .semantics { contentDescription = "Ativar localização" }
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 8.dp)
+                            .semantics { contentDescription = descricaoAtivar }
                     )
                 }
             }
@@ -424,45 +427,21 @@ internal fun CartaoPrimeiroUso(
 }
 
 /**
- * Anel pulsante do veículo selecionado. Desenhado em espaço de tela (não no
- * mapa) para manter os 64 dp do handoff em qualquer nível de zoom.
+ * Barra inferior do mapa (rodada 2, §4). Primeiro uso: `my_location` + botão
+ * primário "Escolher linhas". Com linhas: `my_location` à esquerda e o botão
+ * "Linhas" com a contagem à direita. Ocultar parados vive nas configurações
+ * (com lembrete no cabeçalho) e o refresh saiu: o polling já cobre, e em falha
+ * a ação está na faixa "Tentar".
  */
 @Composable
-internal fun AnelSelecao(centro: Offset?, cor: Color, modifier: Modifier = Modifier) {
-    if (centro == null) return
-    val reduz = LocalReducedMotion.current
-    val transicao = rememberInfiniteTransition(label = "pulso")
-    val progresso by transicao.animateFloat(
-        initialValue = 0f,
-        targetValue = if (reduz) 0f else 1f,
-        animationSpec = infiniteRepeatable(
-            tween(2_400, easing = FastOutSlowInEasing), RepeatMode.Restart
-        ),
-        label = "progresso"
-    )
-    Canvas(modifier.fillMaxSize()) {
-        val escala = .6f + progresso * 1.6f
-        drawCircle(
-            color = cor.copy(alpha = .55f * (1f - progresso)),
-            radius = 32.dp.toPx() * escala,
-            center = centro
-        )
-    }
-}
-
-/** Barra inferior do mapa: grupo de ações-ícone + botão principal. */
-@Composable
 internal fun BarraInferior(
-    ocultarInativos: Boolean,
-    semConexao: Boolean,
-    atualizando: Boolean,
+    quantidadeLinhas: Int,
     onLocalizacao: () -> Unit,
-    onOcultar: () -> Unit,
-    onAtualizar: () -> Unit,
     onEscolher: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tokens = LocalRioBusTokens.current
+    val escuro = LocalRioBusEscuro.current
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -472,36 +451,111 @@ internal fun BarraInferior(
             AcaoMapa(
                 icone = Icons.Default.MyLocation,
                 descricao = stringResource(R.string.acao_minha_localizacao),
-                onClick = onLocalizacao
+                onClick = onLocalizacao,
+                modifier = Modifier.width(52.dp)
             )
-            DivisorVertical(altura = 52.dp)
-            AcaoMapa(
-                icone = if (ocultarInativos) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                descricao = stringResource(
-                    if (ocultarInativos) R.string.acao_mostrar_inativos
-                    else R.string.acao_ocultar_inativos
-                ),
-                onClick = onOcultar,
-                tint = if (ocultarInativos) tokens.ink else tokens.textSecondary
+        }
+        if (quantidadeLinhas == 0) {
+            BotaoPrimario(
+                texto = stringResource(R.string.acao_escolher_linhas),
+                icone = Icons.Default.Add,
+                onClick = onEscolher,
+                modifier = Modifier.weight(1f)
             )
-            if (mostrarAcaoAtualizar(semConexao)) {
-                DivisorVertical(altura = 52.dp)
-                AcaoMapa(
-                    icone = Icons.Default.Refresh,
-                    descricao = stringResource(R.string.acao_atualizar),
-                    onClick = onAtualizar,
-                    conteudo = if (atualizando) {
-                        { AnelBuscando(cor = tokens.live, corTrilha = tokens.divider) }
-                    } else null
-                )
+        } else {
+            Spacer(Modifier.weight(1f))
+            // semantics{} nao e escopo @Composable: o texto sai antes.
+            val descricao = pluralStringResource(R.plurals.barra_linhas_descricao, quantidadeLinhas, quantidadeLinhas)
+            Surface(
+                color = tokens.card,
+                shape = RioBusShape.cartao,
+                border = BorderStroke(BordaCartao, tokens.border),
+                onClick = onEscolher,
+                modifier = Modifier.height(52.dp).semantics(mergeDescendants = true) { contentDescription = descricao }
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 16.dp, end = 12.dp)
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = tokens.ink,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.barra_linhas), style = RioBusType.botao, color = tokens.ink)
+                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .height(24.dp)
+                            .defaultMinSize(minWidth = 24.dp)
+                            .background(if (escuro) tokens.cardAlt2 else tokens.cardAlt, RoundedCornerShape(7.dp))
+                            .padding(horizontal = 7.dp)
+                    ) {
+                        Text(quantidadeLinhas.toString(), style = RioBusType.contagemChip, color = tokens.ink)
+                    }
+                }
             }
         }
-        BotaoPrimario(
-            texto = stringResource(R.string.acao_escolher_linhas),
-            icone = Icons.Default.Add,
-            onClick = onEscolher,
-            modifier = Modifier.weight(1f)
-        )
+    }
+}
+
+/**
+ * Faixa de filtro (3a/3b): aparece acima da barra quando um chip filtra o
+ * mapa. Diz que linha é, quantos estão no ar e oferece "Ver todas".
+ */
+@Composable
+internal fun FaixaFiltro(
+    rotulo: String,
+    nome: String?,
+    noAr: Int,
+    cor: Color,
+    onVerTodas: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tokens = LocalRioBusTokens.current
+    Surface(
+        color = tokens.card,
+        shape = RioBusShape.cartaoMedio,
+        shadowElevation = 8.dp,
+        border = if (LocalRioBusEscuro.current) BorderStroke(BordaCartao, tokens.border) else null,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)
+        ) {
+            LinhaBadge(
+                texto = rotulo,
+                cor = cor,
+                corTexto = Color(CoresLinha.textoSobre(cor.toArgb())),
+                shape = RoundedCornerShape(8.dp),
+                estilo = RioBusType.badgeLista,
+                larguraMinima = 46.dp,
+                altura = 32.dp
+            )
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(
+                    nome ?: stringResource(R.string.mapa_linha, rotulo),
+                    style = TituloFaixa,
+                    color = tokens.ink,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                TextoSecundario(pluralStringResource(R.plurals.filtro_so_esta_linha, noAr, noAr))
+            }
+            Text(
+                stringResource(R.string.filtro_ver_todas),
+                style = RioBusType.acao.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                color = tokens.ink,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .clickable(onClick = onVerTodas)
+                    .heightIn(min = 48.dp)
+                    .wrapContentHeight()
+                    .padding(horizontal = 10.dp)
+            )
+        }
     }
 }
 
@@ -515,7 +569,9 @@ internal fun VeuMapa(modifier: Modifier = Modifier) {
 internal fun corDeDestaquePadrao(): Color =
     Color(CoresLinha.argb(CoresLinha.hueDoIndice(0), LocalRioBusEscuro.current))
 
+@Composable
 private fun tempoDesde(ms: Long): String {
     val minutos = ((System.currentTimeMillis() - ms).coerceAtLeast(0) / 60_000).toInt()
-    return if (minutos == 0) "agora" else "há $minutos min"
+    return if (minutos == 0) stringResource(R.string.tempo_agora)
+    else stringResource(R.string.tempo_ha_minutos, minutos)
 }

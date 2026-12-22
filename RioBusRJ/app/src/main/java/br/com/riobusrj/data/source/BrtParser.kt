@@ -3,6 +3,7 @@ package br.com.riobusrj.data.source
 import br.com.riobusrj.data.model.Fonte
 import br.com.riobusrj.data.model.Veiculo
 import br.com.riobusrj.data.network.ParseUtils
+import br.com.riobusrj.util.GeoUtils
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 
@@ -15,7 +16,8 @@ import kotlinx.serialization.decodeFromString
  */
 object BrtParser {
 
-    const val MAX_IDADE_PING_MS = 60L * 60_000
+    /** Sinal mais velho que isso é frota parada: o feed repete o último `dataHora` por horas. */
+    const val MAX_IDADE_PING_MS = 10L * 60_000
 
     @Serializable
     data class BrtDto(
@@ -31,7 +33,7 @@ object BrtParser {
         val trajeto: String = "",
         val hodometro: Double = 0.0,
         val direcao: Double = Double.NaN,
-        val ignicao: Int = 0,
+        val ignicao: Int? = null,
         val capacidadePeVeiculo: Int = 0,
         val capacidadeSentadoVeiculo: Int = 0
     )
@@ -66,10 +68,14 @@ object BrtParser {
             if (!ParseUtils.coordenadaValida(lat, lon)) return@mapNotNull null
 
             val ts = dto.dataHora.takeIf { it in 1_000_000_000_000L..4_102_444_800_000L }
-                ?: agoraMs
-            // Ping com mais de 1 h = veículo estacionado/garagem (o feed BRT
-            // mantém posições antigas da frota parada) — não mostrar.
+                ?: 0L
+            // Ping velho = veículo estacionado/garagem (o feed BRT mantém
+            // posições antigas da frota parada) — não mostrar.
             if (agoraMs - ts > MAX_IDADE_PING_MS) return@mapNotNull null
+            // Ignição desligada e parado: terminal ou garagem. Em 24/09/2026, 93%
+            // dos BRT com sinal entre 10 e 60 min estavam assim.
+            val velocidade = dto.velocidade.takeUnless { it.isNaN() } ?: 0.0
+            if (dto.ignicao == 0 && velocidade < 3.0) return@mapNotNull null
 
             Veiculo(
                 prefixo = dto.codigo,
@@ -81,8 +87,26 @@ object BrtParser {
                 linhaNome = dto.trajeto.takeIf { it.isNotBlank() },
                 sentido = dto.sentido.takeIf { it.isNotBlank() }?.lowercase(),
                 fonte = Fonte.BRT,
-                direcaoGraus = dto.direcao.takeUnless { it.isNaN() }?.toFloat()
+                direcaoGraus = GeoUtils.rumoBrtInformado(dto.direcao)
             )
         }
     }
+
+    /**
+     * BRT pela API ITS (`modo=brt`), que substitui a `/gps/brt` desligada até 30/11/2026.
+     * Mesmo envelope dos ônibus; a ITS não manda ignição nem `trajeto` (o nome vem do GTFS).
+     * Linha "0" é carro sem serviço, e sinal com mais de [MAX_IDADE_PING_MS] é frota parada.
+     *
+     * @param linhas vazio = frota inteira.
+     * @return null se nenhuma resposta tem o formato esperado.
+     */
+    fun parseItsVeiculos(corpos: List<String>, linhas: Set<String>, agoraMs: Long): List<Veiculo>? =
+        SppoParser.parseItsVeiculos(corpos, linhas, agoraMs)?.mapNotNull { veiculo ->
+            if (veiculo.linhaCodigo == "0" || agoraMs - veiculo.timestampMs > MAX_IDADE_PING_MS) return@mapNotNull null
+            veiculo.copy(
+                fonte = Fonte.BRT,
+                sinalAtrasado = false,
+                direcaoGraus = veiculo.direcaoGraus?.let { GeoUtils.rumoBrtInformado(it.toDouble()) }
+            )
+        }
 }

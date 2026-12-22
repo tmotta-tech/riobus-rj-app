@@ -1,0 +1,5 @@
+{
+  "notices": [
+    { "code": "thread_execution_error", "severity": "ERROR", "totalNotices": 1, "sampleNotices": [{ "exception": "java.lang.OutOfMemoryError" }] }
+  ]
+}

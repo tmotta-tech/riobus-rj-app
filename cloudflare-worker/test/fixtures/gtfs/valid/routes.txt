@@ -1,0 +1,4 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+R100,RIO,100,Centro - Zona Sul,3
+R014,RIO,014,Praca XV - Gavea,3
+R135,RIO,LECD135,Leblon - Centro,3

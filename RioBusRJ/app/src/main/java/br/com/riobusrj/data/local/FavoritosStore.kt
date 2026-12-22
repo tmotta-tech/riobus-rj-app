@@ -117,17 +117,6 @@ class FavoritosStore(private val context: Context) : FavoritosRepo {
         context.dataStore.edit { prefs -> prefs[chaveTema] = tema }
     }
 
-    // ---- frequência da frota ----
-
-    private val chaveIntervalo = intPreferencesKey("intervalo_atualizacao_segundos")
-
-    override val intervaloAtualizacaoSegundos: Flow<Int> =
-        derivar { prefs -> (prefs[chaveIntervalo] ?: 15).coerceIn(15, 60) }
-
-    override suspend fun salvarIntervaloAtualizacao(segundos: Int) {
-        context.dataStore.edit { prefs -> prefs[chaveIntervalo] = segundos.coerceIn(15, 60) }
-    }
-
     // ---- etiquetas com o código da linha no mapa ----
 
     private val chaveMostrarNomes =
@@ -146,5 +135,121 @@ class FavoritosStore(private val context: Context) : FavoritosRepo {
 
     override suspend fun salvarAlertas(alertas: List<AlertaParada>) {
         context.dataStore.edit { prefs -> prefs[chaveAlertas] = AlertasCodec.codificar(alertas) }
+    }
+
+    private val chaveTracadosAtivos = booleanPreferencesKey("tracados_ativos")
+
+    override val tracadosAtivos: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveTracadosAtivos] ?: true }
+
+    override suspend fun salvarTracadosAtivos(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveTracadosAtivos] = valor }
+    }
+
+    private val chaveTracadosTodasLinhas = booleanPreferencesKey("tracados_todas_linhas")
+
+    override val tracadosTodasLinhas: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveTracadosTodasLinhas] ?: false }
+
+    override suspend fun salvarTracadosTodasLinhas(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveTracadosTodasLinhas] = valor }
+    }
+
+    private val chaveTransitoAtivo = booleanPreferencesKey("transito_ativo")
+
+    override val transitoAtivo: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveTransitoAtivo] ?: false }
+
+    override suspend fun salvarTransitoAtivo(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveTransitoAtivo] = valor }
+    }
+
+    private val chaveProjecaoTracado = booleanPreferencesKey("projecao_tracado")
+
+    override val projecaoTracado: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveProjecaoTracado] ?: true }
+
+    override suspend fun salvarProjecaoTracado(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveProjecaoTracado] = valor }
+    }
+
+    private val chaveConfigRemota = stringPreferencesKey("config_remota")
+
+    override val configRemotaSalva: Flow<String?> = derivar { prefs -> prefs[chaveConfigRemota] }
+
+    override suspend fun salvarConfigRemota(json: String) {
+        context.dataStore.edit { prefs -> prefs[chaveConfigRemota] = json }
+    }
+
+    private val chaveCartaoProximoAtivo = booleanPreferencesKey("cartao_proximo_ativo")
+
+    override val cartaoProximoAtivo: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveCartaoProximoAtivo] ?: true }
+
+    override suspend fun salvarCartaoProximoAtivo(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveCartaoProximoAtivo] = valor }
+    }
+
+    private val chaveDicaMarcarVista = booleanPreferencesKey("dica_marcar_vista")
+
+    override val dicaMarcarVista: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveDicaMarcarVista] ?: false }
+
+    override suspend fun salvarDicaMarcarVista() {
+        context.dataStore.edit { prefs -> prefs[chaveDicaMarcarVista] = true }
+    }
+
+    private val chaveUltimaVersaoVista = intPreferencesKey("ultima_versao_vista")
+
+    override val ultimaVersaoVista: Flow<Int?> =
+        derivar { prefs -> prefs[chaveUltimaVersaoVista] }
+
+    override suspend fun salvarUltimaVersaoVista(versionCode: Int) {
+        context.dataStore.edit { prefs -> prefs[chaveUltimaVersaoVista] = versionCode }
+    }
+
+    private val chaveEconomizarDadosMoveis = booleanPreferencesKey("economizar_dados_moveis")
+
+    override val economizarDadosMoveis: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveEconomizarDadosMoveis] ?: false }
+
+    override suspend fun salvarEconomizarDadosMoveis(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveEconomizarDadosMoveis] = valor }
+    }
+
+    private val chaveAtualizarAoSair = booleanPreferencesKey("atualizar_ao_sair")
+
+    override val atualizarAoSair: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveAtualizarAoSair] ?: false }
+
+    override suspend fun salvarAtualizarAoSair(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveAtualizarAoSair] = valor }
+    }
+
+    private val chaveAvisosSegundoPlano = booleanPreferencesKey("avisos_segundo_plano")
+
+    override val avisosSegundoPlano: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveAvisosSegundoPlano] ?: false }
+
+    override suspend fun salvarAvisosSegundoPlano(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveAvisosSegundoPlano] = valor }
+    }
+
+    private val chaveFavoritas = stringPreferencesKey("favoritas_v1")
+
+    override val favoritas: Flow<List<LinhaSelecionada>> =
+        derivar { prefs -> prefs[chaveFavoritas]?.let(ListaLinhasCodec::decodificar).orEmpty() }
+
+    override suspend fun salvarFavoritas(linhas: List<LinhaSelecionada>) {
+        context.dataStore.edit { prefs -> prefs[chaveFavoritas] = ListaLinhasCodec.codificar(linhas) }
+    }
+
+    private val chaveAbrirNaLocalizacao = booleanPreferencesKey("abrir_na_localizacao")
+
+    override val abrirNaLocalizacao: Flow<Boolean> =
+        derivar { prefs -> prefs[chaveAbrirNaLocalizacao] ?: true }
+
+    override suspend fun salvarAbrirNaLocalizacao(valor: Boolean) {
+        context.dataStore.edit { prefs -> prefs[chaveAbrirNaLocalizacao] = valor }
     }
 }

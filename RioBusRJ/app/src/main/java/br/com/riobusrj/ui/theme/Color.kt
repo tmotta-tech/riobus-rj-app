@@ -37,7 +37,6 @@ data class RioBusTokens(
     val scrim: Color,
     // estado ao vivo
     val live: Color = Color(0xFF5CCC85),
-    val liveHalo: Color = Color(0x385CCC85),
     /** Verde de confirmação (ícone de sinal, "atrás" recente). */
     val ok: Color,
     // estado de alerta (âmbar)
@@ -57,6 +56,24 @@ data class RioBusTokens(
     val alertFooter: Color,
     /** Cor de destaque do próprio alerta (bordas de métrica, ponto do cabeçalho). */
     val alert: Color = Color(0xFFE0A93F),
+    // rodada 2: cabeçalho numa superfície só
+    /** Idade do dado e contagem zerada sobre o cabeçalho. */
+    val onHeaderSecondary: Color = Color(0xFFA39D96),
+    /** Fundo do chip de linha dentro do cabeçalho. */
+    val chipSurface: Color = Color(0xFF2A2622),
+    /** Badge de linha sem veículos sobre o cabeçalho. */
+    val badgeNeutroHeader: Color = Color(0xFF3A3530),
+    // rodada 4: telas cheias (seletor e configurações)
+    /** Fundo das telas cheias. */
+    val tela: Color = Color(0xFFF4F1EB),
+    /** Aviso suave (limite de linhas). */
+    val avisoFundo: Color = Color(0xFFFBEBD0),
+    val avisoTexto: Color = Color(0xFF7A4A08),
+    /** Linha de "nova versão" nas configurações. */
+    val novidadeFundo: Color = Color(0x121DBBF0),
+    val novidadeIcone: Color = Color(0xFF0E86B0),
+    /** Trecho buscado destacado a 22% na cor 1. */
+    val destaqueBusca: Color = Color(0x38F0751D),
 )
 
 val RioBusLightTokens = RioBusTokens(
@@ -72,8 +89,8 @@ val RioBusLightTokens = RioBusTokens(
     onHeaderSurface = Color(0xFFF4F1EB),
     botaoPrimario = Color(0xFF1A1714),
     onBotaoPrimario = Color(0xFFF4F1EB),
-    textSecondary = Color(0xFF7A7168),
-    textMuted = Color(0xFF9C938A),
+    textSecondary = Color(0xFF665E57),
+    textMuted = Color(0xFF746B63),
     border = Color(0x1A1A1714),
     borderStrong = Color(0xFF1A1714),
     divider = Color(0x141A1714),
@@ -105,7 +122,7 @@ val RioBusDarkTokens = RioBusTokens(
     botaoPrimario = Color(0xFFF4F1EB),
     onBotaoPrimario = Color(0xFF1A1714),
     textSecondary = Color(0xFF8A94A3),
-    textMuted = Color(0xFF78828F),
+    textMuted = Color(0xFF7C8693),
     border = Color(0x17FFFFFF),
     borderStrong = Color(0xFFE8EEF5),
     divider = Color(0x14FFFFFF),
@@ -121,4 +138,13 @@ val RioBusDarkTokens = RioBusTokens(
     alertAction = Color(0xFFE0A93F),
     alertOnAction = Color(0xFF291D06),
     alertFooter = Color(0xFF1D1A11),
+    onHeaderSecondary = Color(0xFF8A94A3),
+    chipSurface = Color(0xFF1B2430),
+    badgeNeutroHeader = Color(0xFF2B3644),
+    tela = Color(0xFF0E141B),
+    avisoFundo = Color(0xFF3A2A0E),
+    avisoTexto = Color(0xFFF0C878),
+    novidadeFundo = Color(0x1438CDFF),
+    novidadeIcone = Color(0xFF38CDFF),
+    destaqueBusca = Color(0x47FF8B38),
 )

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "description": "Aliases observados no relatorio de migracao; diagnosticos, nunca substituicao silenciosa no GTFS.",
+  "aliases": {
+    "014": "LECD135",
+    "109": "LECD131",
+    "157": "LECD127",
+    "456": "LECD132",
+    "685": "LECD140",
+    "944": "LECD143",
+    "950": "LECD144",
+    "951": "LECD145",
+    "959": "LECD146",
+    "SN410": "LECD139",
+    "SN552": "LECD149",
+    "SV774": "LECD142",
+    "SVA665": "LECD147",
+    "SVA685": "LECD148",
+    "SVB685": "LECD141",
+    "LECD156": "856",
+    "391": "SV391",
+    "LECD152": "498"
+  }
+}

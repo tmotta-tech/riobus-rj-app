@@ -6,6 +6,19 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <!-- Localização é OPCIONAL: só para centrar o mapa no usuário. O app funciona sem. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Alertas de chegada com o app fechado: serviço em primeiro plano + notificação. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Autoatualização por APK direto (fora da Play Store), só em build release. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Busca por voz do seletor: o app só mostra o microfone se houver quem reconheça fala. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
 
     <application
         android:name=".RioBusApp"
@@ -19,6 +32,8 @@
         android:theme="@style/Theme.RioBusRJ"
         android:usesCleartextTraffic="false"
         tools:targetApi="31">
+        <!-- Maps SDK 20.0.0 usa Apache HTTP em dispositivos com Play Services antigo. -->
+        <uses-library android:name="org.apache.http.legacy" android:required="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -41,6 +56,23 @@
                     android:scheme="riobusrj" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".alerta.AlertaChegadaService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Acompanhar a chegada de um ônibus a uma parada escolhida pelo usuário" />
+        </service>
+        <!-- "Continuar atualizando por 3 min ao sair": trabalho curto (~3 min) depois de sair do mapa. -->
+        <service
+            android:name=".alerta.AtualizacaoAoSairService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+        <!-- Recebe o status da instalação via PackageInstaller (autoatualização). -->
+        <receiver
+            android:name=".update.AtualizacaoInstalarReceiver"
+            android:exported="false" />
         <!-- Chave do Google Maps injetada de local.properties (não comitada) -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"

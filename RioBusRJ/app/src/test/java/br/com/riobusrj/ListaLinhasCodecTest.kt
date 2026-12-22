@@ -14,6 +14,7 @@ class ListaLinhasCodecTest {
     fun `round trip preserva ordem das linhas`() {
         val linhas = listOf(
             LinhaSelecionada.Sppo("415"),
+            LinhaSelecionada.Detro("100D", "Niterói - Candelária"),
             LinhaSelecionada.Brt("50")
         )
 

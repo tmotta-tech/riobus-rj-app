@@ -22,3 +22,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "RioBusRJ"
 include(":app")
+include(":core:model")
+include(":core:network")
+include(":baselineprofile")

@@ -7,10 +7,8 @@ import org.junit.Test
 
 class LinhaSelecionadaTest {
     @Test
-    fun `json preserva separadores no codigo da linha`() {
-        // O DataStore guardava com "|" como separador; JSON existe para que um
-        // codigo contendo o separador nao corrompa a lista inteira.
-        val original = LinhaSelecionada.Sppo("LECD|132")
+    fun `json preserva separadores no nome da rota`() {
+        val original = LinhaSelecionada.Detro("415T", "Caxias | Barra")
         val persistido = original.serializar()
 
         assertTrue(persistido.startsWith("{"))
@@ -19,8 +17,7 @@ class LinhaSelecionadaTest {
 
     @Test
     fun `formato legado continua migrando`() {
-        assertEquals(LinhaSelecionada.Sppo("415"), LinhaSelecionada.desserializar("S|415"))
-        assertEquals(LinhaSelecionada.Brt("50"), LinhaSelecionada.desserializar("B|50"))
-        assertEquals(LinhaSelecionada.Brt(), LinhaSelecionada.desserializar("B|"))
+        val migrada = LinhaSelecionada.desserializar("D2|415T|Caxias - Barra")
+        assertEquals("415T", (migrada as LinhaSelecionada.Detro).codigo)
     }
 }

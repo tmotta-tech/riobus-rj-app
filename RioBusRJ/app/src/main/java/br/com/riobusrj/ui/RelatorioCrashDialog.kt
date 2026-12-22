@@ -69,7 +69,7 @@ internal fun RelatorioCrashDialog() {
     )
 }
 
-private fun compartilharRelatorio(context: Context, relatorio: String) {
+internal fun compartilharRelatorio(context: Context, relatorio: String) {
     val envio = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.crash_titulo))

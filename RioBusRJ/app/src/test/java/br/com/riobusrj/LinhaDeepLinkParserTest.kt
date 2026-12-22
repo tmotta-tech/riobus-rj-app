@@ -20,13 +20,13 @@ class LinhaDeepLinkParserTest {
     fun `abre linha BRT por URL web`() {
         assertEquals(
             LinhaSelecionada.Brt("50"),
-            LinhaDeepLinkParser.parse("https://exemplo.invalido/linha/brt/50")
+            LinhaDeepLinkParser.parse("https://riobus.example/linha/brt/50")
         )
     }
 
     @Test
     fun `rejeita fonte e codigo invalidos`() {
-        assertNull(LinhaDeepLinkParser.parse("riobusrj://linha/outro/100D"))
+        assertNull(LinhaDeepLinkParser.parse("riobusrj://linha/detro/100D"))
         assertNull(LinhaDeepLinkParser.parse("riobusrj://linha/sppo/%2Fetc"))
     }
 
@@ -41,5 +41,6 @@ class LinhaDeepLinkParserTest {
             LinhaDeepLinkParser.criar(LinhaSelecionada.Brt("50"))
         )
         assertNull(LinhaDeepLinkParser.criar(LinhaSelecionada.Brt()))
+        assertNull(LinhaDeepLinkParser.criar(LinhaSelecionada.Detro("100D", "NITERÓI")))
     }
 }

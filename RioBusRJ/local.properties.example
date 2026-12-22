@@ -12,9 +12,8 @@ MAPS_API_KEY=SUA_CHAVE_AQUI
 # amplie a chave de producao. Vazia, permite o build mas nao autentica o mapa.
 MAPS_API_KEY_INTERNAL=
 
-# Somente para fallback direto em builds debug. O app de release usa os
-# segredos configurados no Cloudflare Worker e nunca os inclui no APK.
-
-
+# Opcional: endereco do seu proprio Worker (pasta cloudflare-worker), sem barra
+# no final. Vazio, o app le onibus e BRT direto da API ITS da Prefeitura.
+RIOBUS_WORKER_URL=
 
 sdk.dir=/caminho/para/Android/Sdk

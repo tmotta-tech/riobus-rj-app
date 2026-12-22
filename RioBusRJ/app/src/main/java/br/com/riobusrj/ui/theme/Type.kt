@@ -103,7 +103,7 @@ object RioBusType {
     /** Mesmo chip, para rótulos longos como "BRT 22". */
     val badgeChipLongo = badgeChip.copy(fontSize = 13.sp, lineHeight = 13.sp)
 
-    /** Sufixo da operadora dentro do badge ("SMTR", "BRT"). */
+    /** Sufixo da operadora dentro do badge ("DETRO", "SMTR"). */
     val badgeOperadora = TextStyle(
         fontFamily = RioBusUiFont, fontWeight = FontWeight.SemiBold,
         fontSize = 8.5.sp, lineHeight = 13.sp, letterSpacing = 0.1.em
@@ -239,6 +239,80 @@ object RioBusType {
     val valorCartao = TextStyle(
         fontFamily = RioBusMetricFont, fontWeight = FontWeight.Bold,
         fontSize = 17.sp, lineHeight = 22.sp
+    )
+
+    // ---- rodadas 2 a 4 ----
+
+    /** Título das telas cheias ("Escolher linhas", "Configurações"): Barlow 800 22. */
+    val tituloTela = TextStyle(
+        fontFamily = RioBusDisplayFont, fontWeight = FontWeight.ExtraBold,
+        fontSize = 22.sp, lineHeight = 26.sp, letterSpacing = 0.01.em
+    )
+
+    /** Idade do dado ao lado do estado do cabeçalho ("· atualizado há 8 s"). */
+    val idadeDado = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Medium,
+        fontSize = 11.5.sp, lineHeight = 14.sp
+    )
+
+    /** Contagem de veículos no chip do cabeçalho e contadores "3/10". */
+    val contagemChip = TextStyle(
+        fontFamily = RioBusMetricFont, fontWeight = FontWeight.Bold,
+        fontSize = 12.sp, lineHeight = 12.sp, lineHeightStyle = Justo
+    )
+
+    /** "Todas" do primeiro chip. */
+    val rotuloTodas = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Bold,
+        fontSize = 12.5.sp, lineHeight = 12.5.sp, lineHeightStyle = Justo
+    )
+
+    /** Rótulo de seção das telas cheias: "NO MAPA", "FAVORITAS", "MAPA". */
+    val rotuloSecao = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Bold,
+        fontSize = 10.5.sp, lineHeight = 13.sp, letterSpacing = 0.14.em
+    )
+
+    /** Dica ao lado do rótulo de seção ("toque longo para reordenar"). */
+    val dicaSecao = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Medium,
+        fontSize = 11.sp, lineHeight = 13.sp
+    )
+
+    /** Título de linha de configuração: Manrope 700 14,5. */
+    val tituloConfig = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Bold,
+        fontSize = 14.5.sp, lineHeight = 19.sp
+    )
+
+    /** Subtítulo de linha de configuração: Manrope 500 12. */
+    val subConfig = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Medium,
+        fontSize = 12.sp, lineHeight = 17.sp
+    )
+
+    /** Subtítulo numérico de configuração ("1 284 linhas · 21/08"). */
+    val subConfigMono = TextStyle(
+        fontFamily = RioBusMetricFont, fontWeight = FontWeight.Medium,
+        fontSize = 12.sp, lineHeight = 17.sp
+    )
+
+    /** Pílula de filtro por sistema e botões com contorno: Manrope 700 12,5–13. */
+    val pilula = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Bold,
+        fontSize = 12.5.sp, lineHeight = 12.5.sp, lineHeightStyle = Justo
+    )
+
+    /** Texto do campo de busca: Manrope 15. */
+    val busca = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp, lineHeight = 20.sp
+    )
+
+    /** Botão principal de 54 dp do rodapé do seletor. */
+    val botaoGrande = TextStyle(
+        fontFamily = RioBusUiFont, fontWeight = FontWeight.Bold,
+        fontSize = 15.sp, lineHeight = 15.sp, lineHeightStyle = Justo
     )
 
     /** Valor da grade 2 × 2 da folha de detalhe. */

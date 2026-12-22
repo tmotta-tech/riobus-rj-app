@@ -1,194 +1,197 @@
 package br.com.riobusrj.ui
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.riobusrj.R
-import br.com.riobusrj.data.model.Fonte
-import br.com.riobusrj.data.model.LinhaSelecionada
-import br.com.riobusrj.data.model.Veiculo
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.LocationOff
+import br.com.riobusrj.data.model.AlertaParada
 import br.com.riobusrj.ui.theme.LocalRioBusTokens
-import br.com.riobusrj.ui.theme.RioBusType
-import br.com.riobusrj.util.CoresLinha
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
+import br.com.riobusrj.update.AtualizacaoEstado
+import br.com.riobusrj.update.AtualizacaoViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
-import com.google.maps.android.compose.CameraMoveStartedReason
-import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Polyline
-import com.google.maps.android.compose.rememberCameraPositionState
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-
-private val CENTRO_RIO = LatLng(-22.9068, -43.1729)
+import kotlinx.coroutines.withContext
 
 /** Transições do handoff: folhas em 220 ms, trocas de faixa em 180 ms. */
-private const val DURACAO_FOLHA_MS = 220
-private const val DURACAO_FAIXA_MS = 180
+internal const val DURACAO_FOLHA_MS = 220
+
+internal const val DURACAO_FAIXA_MS = 180
+
+/** Telas cheias abertas sobre o mapa (rodada 4). */
+private enum class TelaAberta { SELETOR, CONFIGURACOES }
 
 @Composable
-fun MapScreen(vm: MainViewModel, escuro: Boolean) {
-    val state by vm.state.collectAsStateWithLifecycle()
+fun MapScreen(
+    vm: MainViewModel,
+    escuro: Boolean,
+    atualizacaoPendente: Int? = null,
+    onAtualizacaoPendenteTratada: () -> Unit = {}
+) {
+    val mapa by vm.mapa.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val atualizacaoVm: AtualizacaoViewModel = viewModel(factory = AtualizacaoViewModel.Factory)
+    val atualizacao by atualizacaoVm.state.collectAsStateWithLifecycle()
     val tokens = LocalRioBusTokens.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val escopo = rememberCoroutineScope()
     val densidade = LocalDensity.current
 
-    var seletorModo by remember { mutableStateOf<SeletorModo?>(null) }
+    var telaAberta by rememberSaveable { mutableStateOf<TelaAberta?>(null) }
     var selecionadoChave by rememberSaveable { mutableStateOf<String?>(null) }
     var mostrarDetalhe by rememberSaveable { mutableStateOf(false) }
     var avisoSemVeiculosVisivel by rememberSaveable { mutableStateOf(true) }
-    var conviteLocalizacao by rememberSaveable { mutableStateOf(false) }
-    var seguindoChave by rememberSaveable { mutableStateOf<String?>(null) }
     var alturaHeaderPx by remember { mutableIntStateOf(0) }
-    var temPermissaoLocal by remember { mutableStateOf(temPermissaoLocalizacao(context)) }
-    var usuarioLat by remember { mutableStateOf<Double?>(null) }
-    var usuarioLon by remember { mutableStateOf<Double?>(null) }
+    var alturaCartoesPx by remember { mutableIntStateOf(0) }
 
-    val camera = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(CENTRO_RIO, 11f)
-    }
-    val animacoesAtivas = remember(context) {
-        Settings.Global.getFloat(
-            context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f
-        ) > 0f
-    }
+    val estadoCamera = rememberEstadoCamera(mapa.veiculos)
+    val camera = estadoCamera.posicao
+    val local = rememberEstadoLocalizacao(camera)
+    val animacoesAtivas = rememberAnimacoesAtivas(context)
     val estiloClaro = remember { MapStyleOptions.loadRawResourceStyle(context, R.raw.map_style_clean) }
     val estiloEscuro = remember { MapStyleOptions.loadRawResourceStyle(context, R.raw.map_style_dark) }
     val snackbar = remember { SnackbarHostState() }
+    val avisoAtualizacaoIndisponivel = stringResource(R.string.atualizacao_notif_indisponivel)
 
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> vm.iniciarPolling()
-                Lifecycle.Event.ON_STOP -> vm.pararPolling()
-                else -> Unit
+    AbrirNaLocalizacao(vm, estadoCamera, local)
+
+    LaunchedEffect(atualizacao.mensagemAcao) {
+        val mensagem = atualizacao.mensagemAcao ?: return@LaunchedEffect
+        atualizacaoVm.mensagemAcaoMostrada()
+        // Com uma tela cheia aberta a Snackbar do mapa fica escondida atrás dela.
+        if (telaAberta != null) {
+            Toast.makeText(context, mensagem, Toast.LENGTH_LONG).show()
+        } else {
+            escopo.launch { snackbar.showSnackbar(mensagem) }
+        }
+    }
+
+    LaunchedEffect(atualizacaoPendente, atualizacao.habilitado, atualizacao.estado) {
+        val versionCode = atualizacaoPendente ?: return@LaunchedEffect
+        if (!atualizacao.habilitado) return@LaunchedEffect
+        onAtualizacaoPendenteTratada()
+        if ((atualizacao.estado as? AtualizacaoEstado.Pronta)?.versionCode == versionCode) {
+            atualizacaoVm.instalar()
+        } else {
+            escopo.launch {
+                snackbar.showSnackbar(avisoAtualizacaoIndisponivel)
             }
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val pedirPermissao = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { concedidas ->
-        temPermissaoLocal = concedidas.values.any { it }
-        conviteLocalizacao = false
-        if (temPermissaoLocal) {
-            posicaoDoUsuario(context) { lat, lon ->
-                usuarioLat = lat; usuarioLon = lon
-                escopo.launch { camera.animate(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 15f)) }
-            }
-        }
-    }
-
-    // "DE VOCÊ" e "CHEGA EM" precisam de uma posição; buscamos uma vez, sem
-    // rastrear o usuário continuamente.
-    LaunchedEffect(temPermissaoLocal) {
-        if (temPermissaoLocal && usuarioLat == null) {
-            posicaoDoUsuario(context) { lat, lon -> usuarioLat = lat; usuarioLon = lon }
-        }
-    }
-
-    val veiculoSeguido = seguindoChave?.let(state.veiculos::get)
-    LaunchedEffect(seguindoChave, veiculoSeguido?.latitude, veiculoSeguido?.longitude) {
-        val v = veiculoSeguido ?: return@LaunchedEffect
-        camera.animate(CameraUpdateFactory.newLatLng(LatLng(v.latitude, v.longitude)))
-    }
-    LaunchedEffect(camera.isMoving, camera.cameraMoveStartedReason) {
-        if (camera.isMoving &&
-            camera.cameraMoveStartedReason == CameraMoveStartedReason.GESTURE &&
-            seguindoChave != null
-        ) seguindoChave = null
-    }
+    ObservarCicloDePolling(vm)
 
     // Uma seleção nova volta a permitir o aviso de "nenhum ônibus no ar".
-    LaunchedEffect(state.selecionadas) { avisoSemVeiculosVisivel = true }
-    LaunchedEffect(state.alertaChegadaMensagem) {
-        val mensagem = state.alertaChegadaMensagem ?: return@LaunchedEffect
-        snackbar.showSnackbar(mensagem.texto(context))
-        vm.consumirAlertaChegada()
-    }
-    // O erro do estado nunca chegava a lugar nenhum: quem atingia o limite de
-    // linhas nao recebia resposta alguma. Agora vai para a mesma Snackbar.
-    LaunchedEffect(state.erro) {
-        val mensagem = state.erro ?: return@LaunchedEffect
-        snackbar.showSnackbar(mensagem.texto(context))
-        vm.consumirErro()
-    }
+    LaunchedEffect(mapa.selecionadas) { avisoSemVeiculosVisivel = true }
+    AvisosEmSnackbar(
+        vm = vm,
+        snackbar = snackbar,
+        onAtualizacaoObrigatoria = atualizacaoVm::verificarAgora,
+        onAbrirConfiguracoes = { telaAberta = TelaAberta.CONFIGURACOES }
+    )
+    DicaMarcarLugar(vm = vm, mapa = mapa, snackbar = snackbar)
+    NovidadesDaVersao(vm)
 
     val alturaHeader = if (alturaHeaderPx > 0) {
         with(densidade) { alturaHeaderPx.toDp() }
     } else {
         110.dp
     }
+    val alturaCartoes = with(densidade) { alturaCartoesPx.toDp() }
 
-    val mapaState = if (state.filtroLinhaId == null) state else state.copy(
-        veiculos = state.veiculos.filterValues { chaveDaLinha(it, state) == state.filtroLinhaId }
-    )
-    val veiculoSelecionado = selecionadoChave?.let(state.veiculos::get)
-    val primeiroUso = state.selecionadas.isEmpty()
+    val veiculoSelecionado = selecionadoChave?.let(mapa.veiculos::get)
+    val temLocal = local.latitude != null && local.longitude != null
+    LaunchedEffect(mapa.selecionadas, temLocal) { if (temLocal) vm.carregarParadasDasSelecionadas() }
+    // Projeta cada ônibus no percurso da linha: fora da thread principal,
+    // senão cada rodada de polling custava quadros no mapa.
+    val proximo by produceState<ProximoOnibus?>(
+        initialValue = null,
+        mapa.veiculos, mapa.paradasChegada, mapa.velocidadesMedias, mapa.rumosDerivados,
+        mapa.tracadosDetro, mapa.tracadosAlertasDetro, mapa.locaisMarcados, mapa.selecionadas,
+        mapa.cartaoProximoAtivo, local.latitude, local.longitude
+    ) {
+        val lat = local.latitude
+        val lon = local.longitude
+        value = if (lat == null || lon == null || !mapa.cartaoProximoAtivo) {
+            null
+        } else {
+            val retrato = mapa
+            withContext(Dispatchers.Default) {
+                proximoOnibus(
+                    retrato.veiculos.values, br.com.riobusrj.data.model.PontoGeografico(lat, lon),
+                    retrato.paradasChegada, retrato.velocidadesMedias, retrato.rumosDerivados,
+                    System.currentTimeMillis(),
+                    tracadosDetro = retrato.tracadosDetro + retrato.tracadosAlertasDetro,
+                    locaisMarcados = retrato.locaisMarcados.associateBy { it.linhaId },
+                    chaveDaLinhaDetro = { chaveDaLinha(it, retrato.selecionadas) }
+                )
+            }
+        }
+    }
+    val primeiroUso = mapa.selecionadas.isEmpty()
+    val cabecalho by vm.cabecalho.collectAsStateWithLifecycle()
+    val semVeiculos = !primeiroUso && mapa.veiculos.isEmpty() &&
+        !cabecalho.atualizando && cabecalho.ultimaAtualizacaoMs != null && avisoSemVeiculosVisivel
+    // Toque longo no mapa com linha DETRO acompanhada: marcar o lugar de embarque.
+    var localParaMarcar by remember { mutableStateOf<LatLng?>(null) }
+    var localParaRemover by remember { mutableStateOf<AlertaParada?>(null) }
+    val recursos = LocalResources.current
+    val avisoCriado = { linhaId: String ->
+        val codigo = mapa.selecionadas.firstOrNull { it.chaveId == linhaId }?.rotulo.orEmpty()
+        Toast.makeText(context, recursos.getString(R.string.marcar_feito, codigo), Toast.LENGTH_SHORT).show()
+    }
+    val abrirSeletor = {
+        local.latitude?.let { lat -> local.longitude?.let { lon -> vm.buscarLinhasPerto(lat, lon) } }
+        telaAberta = TelaAberta.SELETOR
+    }
+
+    // Zoom e giro lidos por derivação: a camada de marcadores só recompõe
+    // quando o tamanho da gota muda ou o mapa gira, não a cada quadro do gesto.
+    val zoomProximo by remember { derivedStateOf { camera.position.zoom >= ZOOM_GOTA_CHEIA } }
+    val rumoCamera by remember { derivedStateOf { camera.position.bearing.roundToInt().toFloat() } }
 
     Box(Modifier.fillMaxSize().background(tokens.surfaceMap)) {
         GoogleMap(
@@ -196,7 +199,8 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
             cameraPositionState = camera,
             properties = MapProperties(
                 mapStyleOptions = if (escuro) estiloEscuro else estiloClaro,
-                isMyLocationEnabled = temPermissaoLocal
+                isMyLocationEnabled = local.temPermissao,
+                isTrafficEnabled = mapa.transitoAtivo
             ),
             uiSettings = MapUiSettings(
                 zoomControlsEnabled = false,
@@ -206,52 +210,33 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
             onMapClick = {
                 selecionadoChave = null
                 mostrarDetalhe = false
-                seguindoChave = null
+                estadoCamera.seguindoChave = null
             },
-            contentPadding = PaddingValues(top = alturaHeader + 8.dp, bottom = 110.dp)
+            onMapLongClick = { ponto ->
+                if (vm.linhasDetroSelecionadas().isNotEmpty()) localParaMarcar = ponto
+            },
+            // Logo do Google acima da barra (20 + 52 + 12) e de qualquer cartão visível.
+            contentPadding = PaddingValues(top = alturaHeader + 8.dp, bottom = 84.dp + alturaCartoes)
         ) {
-            if (state.tracado.size >= 2) {
-                Polyline(
-                    points = state.tracado.map { LatLng(it.first, it.second) },
-                    color = Color(
-                        CoresLinha.argbDaSelecao(
-                            state.selecionadas.firstOrNull() ?: LinhaSelecionada.Sppo(""), 0, escuro
-                        )
-                    ).copy(alpha = .55f),
-                    width = 7f
-                )
-            }
-            MapMarkerLayer(
-                state = mapaState,
+            ConteudoDoMapa(
+                vm = vm,
                 animacoesAtivas = animacoesAtivas,
                 escuro = escuro,
                 selecionadoChave = selecionadoChave,
-                onMarkerClick = { selecionadoChave = it; mostrarDetalhe = false }
+                zoomProximo = zoomProximo,
+                rumoCamera = rumoCamera,
+                onMarkerClick = { selecionadoChave = it; mostrarDetalhe = false },
+                onLocalMarcadoClick = { localParaRemover = it }
             )
         }
 
         if (primeiroUso) VeuMapa()
 
-        // Anel do veículo selecionado: projetado do mapa para a tela, para
-        // manter o tamanho em dp que o handoff especifica.
-        if (veiculoSelecionado != null && animacoesAtivas) {
-            AnelSelecao(
-                centro = posicaoNaTela(camera, veiculoSelecionado),
-                cor = Color(
-                    corDoVeiculo(
-                        veiculoSelecionado,
-                        indiceDaLinha(state.selecionadas, veiculoSelecionado),
-                        escuro
-                    )
-                ).copy(alpha = .18f)
-            )
-        }
-
-        MapHeader(
-            state = state,
+        CabecalhoConectado(
+            vm = vm,
             onRemover = vm::alternarLinha,
             onFiltro = vm::definirFiltroLinha,
-            onOpcoes = { seletorModo = SeletorModo.OPCOES },
+            onOpcoes = { telaAberta = TelaAberta.CONFIGURACOES },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -260,37 +245,35 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
                 .padding(horizontal = MargemMapa, vertical = 10.dp)
         )
 
-        AnimatedVisibility(
-            visible = state.semConexao,
-            enter = fadeIn(tween(DURACAO_FAIXA_MS)),
-            exit = fadeOut(tween(DURACAO_FAIXA_MS)),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
                 .padding(top = alturaHeader + 8.dp, start = MargemMapa, end = MargemMapa)
         ) {
-            FaixaSemConexao(
-                ultimaAtualizacaoMs = state.ultimaAtualizacaoMs,
-                proximaTentativaSegundos = null,
-                onTentar = { vm.atualizarAgora() }
-            )
+            FaixaSemConexaoConectada(vm)
+            // Some enquanto uma tela cheia está aberta: lá a atualização já
+            // aparece nas configurações, e o aviso ficaria escondido atrás.
+            if (telaAberta == null) {
+                AvisoAtualizacaoConectado(
+                    atualizacaoVm = atualizacaoVm,
+                    onAbrirConfiguracoes = { telaAberta = TelaAberta.CONFIGURACOES }
+                )
+            }
         }
+
+        PermissaoInstalacao(atualizacaoVm)
 
         if (primeiroUso) {
             CartaoPrimeiroUso(
-                temPermissaoLocal = temPermissaoLocal,
-                onEscolher = { seletorModo = SeletorModo.LINHAS },
+                temPermissaoLocal = local.temPermissao,
                 // O cartão de primeiro uso JÁ explica para que serve a
                 // localização, então "Ativar" vai direto ao pedido do sistema.
                 // O convite separado existe só para quem toca em `my_location`
                 // sem ter concedido a permissão — aí a explicação ainda falta.
                 onAtivarLocal = {
-                    pedirPermissao.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
+                    local.solicitar()
                 },
                 corDestaque = corDeDestaquePadrao(),
                 modifier = Modifier
@@ -300,51 +283,57 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
             )
         }
 
-        // Cartão inferior: veículo selecionado tem prioridade; senão, o aviso
-        // de linha sem veículos no ar.
-        val semVeiculos = !primeiroUso && state.veiculos.isEmpty() &&
-            !state.atualizando && state.ultimaAtualizacaoMs != null && avisoSemVeiculosVisivel
-        AnimatedVisibility(
-            visible = veiculoSelecionado != null || semVeiculos,
-            enter = fadeIn(tween(DURACAO_FOLHA_MS)) +
-                slideInVertically(tween(DURACAO_FOLHA_MS, easing = FastOutSlowInEasing)) { it / 3 },
-            exit = fadeOut(tween(DURACAO_FOLHA_MS)),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(bottom = 84.dp, start = MargemMapa, end = MargemMapa)
+                .onGloballyPositioned { alturaCartoesPx = it.size.height }
         ) {
-            if (veiculoSelecionado != null) {
-                CartaoVeiculo(
-                    veiculo = veiculoSelecionado,
-                    indice = indiceDaLinha(state.selecionadas, veiculoSelecionado),
-                    escuro = escuro,
-                    semConexao = state.semConexao,
-                    onAbrir = { mostrarDetalhe = true },
-                    onFechar = { selecionadoChave = null; seguindoChave = null }
-                )
-            } else {
-                val linha = state.selecionadas.firstOrNull()
-                CartaoSemVeiculos(
-                    rotuloLinha = linha?.rotulo ?: "—",
-                    descricao = descricaoSemVeiculos(state),
-                    onFechar = { avisoSemVeiculosVisivel = false }
-                )
+            val cartao = cartaoInferior(
+                veiculoAberto = veiculoSelecionado != null,
+                semVeiculos = semVeiculos,
+                proximo = proximo != null && mapa.cartaoProximoAtivo,
+                filtro = mapa.selecionadas.any { it.chaveId == mapa.filtroLinhaId }
+            )
+            FaixaFiltroConectada(vm = vm, mapa = mapa, escuro = escuro, visivel = cartao == CartaoInferior.FILTRO)
+            AnimatedVisibility(
+                visible = cartao == CartaoInferior.PROXIMO,
+                enter = fadeIn(tween(DURACAO_FOLHA_MS)),
+                exit = fadeOut(tween(DURACAO_FOLHA_MS))
+            ) {
+                proximo?.let { alvo ->
+                    CartaoProximoOnibus(
+                        proximo = alvo,
+                        indice = indiceDaLinha(mapa.selecionadas, alvo.veiculo),
+                        escuro = escuro,
+                        onClick = {
+                            selecionadoChave = alvo.veiculo.chave
+                            estadoCamera.seguindoChave = alvo.veiculo.chave
+                        }
+                    )
+                }
             }
+            CartaoInferiorConectado(
+                vm = vm,
+                mapa = mapa,
+                veiculoSelecionado = veiculoSelecionado,
+                semVeiculos = cartao == CartaoInferior.SEM_VEICULOS,
+                escuro = escuro,
+                onAbrir = { mostrarDetalhe = true },
+                onFecharVeiculo = { selecionadoChave = null; estadoCamera.seguindoChave = null },
+                onFecharAviso = { avisoSemVeiculosVisivel = false }
+            )
         }
 
-        if (conviteLocalizacao) {
+        if (local.convite) {
             ConviteLocalizacao(
                 onAtivar = {
-                    conviteLocalizacao = false
-                    pedirPermissao.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
+                    local.convite = false
+                    local.solicitar()
                 },
-                onFechar = { conviteLocalizacao = false },
+                onFechar = { local.convite = false },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -353,25 +342,21 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
         }
 
         BarraInferior(
-            ocultarInativos = state.ocultarInativos,
-            semConexao = state.semConexao,
-            atualizando = state.atualizando,
+            quantidadeLinhas = mapa.selecionadas.size,
             onLocalizacao = {
-                temPermissaoLocal = temPermissaoLocalizacao(context)
-                if (temPermissaoLocal) {
+                local.temPermissao = temPermissaoLocalizacao(context)
+                if (local.temPermissao) {
                     posicaoDoUsuario(context) { lat, lon ->
-                        usuarioLat = lat; usuarioLon = lon
+                        local.latitude = lat; local.longitude = lon
                         escopo.launch {
                             camera.animate(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 15f))
                         }
                     }
                 } else {
-                    conviteLocalizacao = true
+                    local.convite = true
                 }
             },
-            onOcultar = vm::alternarOcultarInativos,
-            onAtualizar = { vm.atualizarAgora() },
-            onEscolher = { seletorModo = SeletorModo.LINHAS },
+            onEscolher = abrirSeletor,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -386,153 +371,85 @@ fun MapScreen(vm: MainViewModel, escuro: Boolean) {
                 .padding(bottom = 86.dp)
         )
 
-        if (seletorModo != null) {
-            SeletorLinhasSheet(
-                state = state,
-                onAlternar = vm::alternarLinha,
-                onBaixarGtfs = { confirmado -> vm.baixarGtfs(confirmado) },
-                onLimparAvisoGtfs = vm::limparAvisoGtfs,
-                onDefinirIntervalo = vm::definirIntervaloAtualizacao,
-                onDefinirTema = vm::alternarTema,
-                onAlternarOcultarInativos = vm::alternarOcultarInativos,
-                onAlternarMostrarNomes = vm::alternarMostrarNomes,
-                onAbrirGuia = { linha ->
-                    vm.abrirGuiaLinha(linha)
-                    seletorModo = null
-                },
-                modoInicial = seletorModo!!,
-                onFechar = { seletorModo = null }
+        GuiaConectado(vm) { linhaId ->
+            val lat = local.latitude
+            val lon = local.longitude
+            if (lat != null && lon != null) {
+                vm.marcarLocalDetro(linhaId, lat, lon)
+                avisoCriado(linhaId)
+            } else {
+                Toast.makeText(context, R.string.marcar_sem_local, Toast.LENGTH_SHORT).show()
+                local.convite = true
+            }
+        }
+
+        localParaRemover?.let { alerta ->
+            DialogoRemoverLocalDetro(
+                nome = alerta.paradaNome.ifBlank { stringResource(R.string.local_marcado) },
+                linha = alerta.linhaCodigo,
+                onRemover = { vm.removerAlerta(alerta.id); localParaRemover = null },
+                onCancelar = { localParaRemover = null }
             )
         }
 
-        if (state.linhaGuiaId != null) {
-            LinhaGuiaSheet(
-                linha = state.linhaGuiaRotulo ?: state.linhaGuiaCodigo.orEmpty(),
-                paradas = state.paradasGuia,
-                frequencias = state.frequenciasGuia,
-                alertas = state.alertasParada.filter { it.linhaId == state.linhaGuiaId },
-                carregando = state.carregandoGuia,
-                onAlternarAlerta = vm::alternarAlertaParada,
-                onFechar = vm::fecharGuiaLinha
+        localParaMarcar?.let { ponto ->
+            DialogoMarcarLocalDetro(
+                linhas = vm.linhasDetroSelecionadas(),
+                onConfirmar = { linhaId ->
+                    vm.marcarLocalDetro(linhaId, ponto.latitude, ponto.longitude)
+                    avisoCriado(linhaId)
+                    localParaMarcar = null
+                },
+                onCancelar = { localParaMarcar = null }
             )
         }
 
         if (mostrarDetalhe && veiculoSelecionado != null) {
-            VeiculoDetalheSheet(
+            DetalheVeiculoConectado(
+                vm = vm,
                 veiculo = veiculoSelecionado,
-                indice = indiceDaLinha(state.selecionadas, veiculoSelecionado),
+                indice = indiceDaLinha(mapa.selecionadas, veiculoSelecionado),
                 escuro = escuro,
-                seguindo = seguindoChave == veiculoSelecionado.chave,
-                sinalAtrasado = state.semConexao || isSinalAtrasado(veiculoSelecionado),
-                usuarioLat = usuarioLat,
-                usuarioLon = usuarioLon,
+                seguindo = estadoCamera.seguindoChave == veiculoSelecionado.chave,
+                usuarioLat = local.latitude,
+                usuarioLon = local.longitude,
+                segmentosTracado = mapa.tracadosDetro[
+                    chaveDaLinha(veiculoSelecionado, mapa.selecionadas)
+                ].orEmpty(),
+                velocidadeMediaKmh = mapa.velocidadesMedias[veiculoSelecionado.chave],
+                paradas = mapa.paradasChegada[chaveParadasDaLinha(veiculoSelecionado)].orEmpty(),
+                rumoGraus = veiculoSelecionado.direcaoGraus ?: mapa.rumosDerivados[veiculoSelecionado.chave],
                 onFechar = { mostrarDetalhe = false },
                 onSeguir = {
-                    seguindoChave =
-                        if (seguindoChave == veiculoSelecionado.chave) null else veiculoSelecionado.chave
+                    estadoCamera.seguindoChave =
+                        if (estadoCamera.seguindoChave == veiculoSelecionado.chave) null else veiculoSelecionado.chave
                     mostrarDetalhe = false
                 },
                 onCompartilhar = { compartilharVeiculo(context, veiculoSelecionado) }
             )
         }
-    }
-}
 
-/** Converte a posição do veículo para coordenadas de tela do mapa. */
-private fun posicaoNaTela(camera: CameraPositionState, veiculo: Veiculo): Offset? {
-    // Ler `position` cria a dependência de recomposição quando a câmera anda.
-    camera.position
-    val projecao = camera.projection ?: return null
-    return runCatching {
-        val ponto = projecao.toScreenLocation(LatLng(veiculo.latitude, veiculo.longitude))
-        Offset(ponto.x.toFloat(), ponto.y.toFloat())
-    }.getOrNull()
-}
-
-private fun descricaoSemVeiculos(state: UiState): String {
-    val linha = state.selecionadas.firstOrNull()
-    val nome = when (linha) {
-        is LinhaSelecionada.Sppo -> state.rotasGtfs[linha.codigo.uppercase()]
-        else -> null
-    }
-    val ultima = state.ultimaAtualizacaoMs?.let { " · último às ${horaCurtaDoDia(it)}" } ?: ""
-    return (nome ?: "Sem veículos reportando") + ultima
-}
-
-private fun chaveDaLinha(v: Veiculo, state: UiState): String? =
-    state.selecionadas.firstOrNull { linha ->
-        when (linha) {
-            is LinhaSelecionada.Sppo -> v.fonte == Fonte.SPPO && linha.codigo.equals(v.linhaCodigo, true)
-            is LinhaSelecionada.Brt -> v.fonte == Fonte.BRT &&
-                (linha.codigo == null || linha.codigo.equals(v.linhaCodigo, true))
-        }
-    }?.chaveId
-
-/**
- * Convite discreto para ligar a localização. Aparece só quando a ação do
- * usuário precisa dela — nunca como diálogo de abertura.
- */
-@Composable
-private fun ConviteLocalizacao(onAtivar: () -> Unit, onFechar: () -> Unit, modifier: Modifier = Modifier) {
-    val tokens = LocalRioBusTokens.current
-    CartaoRioBus(modifier = modifier, elevacao = 8.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {
-            Icon(Icons.Default.LocationOff, null, tint = tokens.textSecondary, modifier = Modifier.size(22.dp))
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text("Localização desligada", style = RioBusType.tituloOpcao, color = tokens.ink)
-                TextoSecundario("Ative somente se quiser centralizar o mapa em você.", linhas = 2)
+        AnimatedVisibility(
+            visible = telaAberta != null,
+            enter = fadeIn(tween(DURACAO_FOLHA_MS)) +
+                slideInVertically(tween(DURACAO_FOLHA_MS, easing = FastOutSlowInEasing)) { it / 12 },
+            exit = fadeOut(tween(DURACAO_FAIXA_MS))
+        ) {
+            // A última tela vista continua desenhada durante a saída.
+            var ultima by remember { mutableStateOf(TelaAberta.SELETOR) }
+            telaAberta?.let { ultima = it }
+            when (ultima) {
+                TelaAberta.SELETOR -> SeletorConectado(
+                    vm = vm,
+                    mostrarPerto = local.temPermissao,
+                    onFechar = { telaAberta = null }
+                )
+                TelaAberta.CONFIGURACOES -> ConfiguracoesConectado(
+                    vm = vm,
+                    atualizacaoVm = atualizacaoVm,
+                    onFechar = { telaAberta = null }
+                )
             }
-            BotaoCompacto("Ativar", onAtivar)
-            Icon(
-                Icons.Default.Close,
-                null,
-                tint = tokens.textMuted,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clickable(onClick = onFechar)
-                    .padding(8.dp)
-                    .semantics { contentDescription = "Dispensar aviso de localização" }
-            )
         }
-    }
-}
-
-internal fun isSinalAtrasado(v: Veiculo, agoraMs: Long = System.currentTimeMillis()): Boolean =
-    agoraMs - v.recebidoEmMs > 30_000
-
-private fun compartilharVeiculo(context: Context, v: Veiculo) {
-    val linha = when (v.fonte) {
-        Fonte.SPPO -> LinhaSelecionada.Sppo(v.linhaCodigo)
-        Fonte.BRT -> LinhaSelecionada.Brt(v.linhaCodigo)
-    }
-    val link = LinhaDeepLinkParser.criar(linha)
-    val texto = buildString {
-        append("RioBus RJ · linha ${v.linhaCodigo} · prefixo ${v.prefixo}")
-        if (link != null) append("\n$link")
-    }
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, texto)
-    }
-    context.startActivity(Intent.createChooser(intent, "Compartilhar veículo"))
-}
-
-@SuppressLint("MissingPermission")
-private fun posicaoDoUsuario(context: Context, aoObter: (Double, Double) -> Unit) {
-    LocationServices.getFusedLocationProviderClient(context)
-        .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-        .addOnSuccessListener { loc -> if (loc != null) aoObter(loc.latitude, loc.longitude) }
-}
-
-private fun temPermissaoLocalizacao(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
-internal fun tempoDesdePing(recebidoEmMs: Long, agoraMs: Long = System.currentTimeMillis()): String {
-    val segundos = ((agoraMs - recebidoEmMs).coerceAtLeast(0) / 1_000)
-    return when {
-        segundos < 60 -> "${segundos}s"
-        segundos < 3_600 -> "${segundos / 60} min"
-        else -> "—"
     }
 }

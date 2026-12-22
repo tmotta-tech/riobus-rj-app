@@ -21,10 +21,10 @@ class MapHeaderInstrumentedTest {
         compose.setContent {
             RioBusTheme(escuro = false) {
                 MapHeader(
-                    state = UiState(
+                    state = CabecalhoState(
                         selecionadas = listOf(
                             LinhaSelecionada.Sppo("100"),
-                            LinhaSelecionada.Sppo("483"),
+                            LinhaSelecionada.Detro("415T", "CAXIAS - BARRA"),
                             LinhaSelecionada.Brt()
                         )
                     ),
@@ -37,7 +37,7 @@ class MapHeaderInstrumentedTest {
         compose.onNodeWithText("100").assertIsDisplayed()
         compose.onNodeWithText("415T").assertIsDisplayed()
         compose.onNodeWithText("BRT").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Abrir opções").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Abrir configurações").assertIsDisplayed().performClick()
         assertTrue(abriuOpcoes)
     }
 }

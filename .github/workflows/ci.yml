@@ -20,6 +20,24 @@ jobs:
           ./.github/scripts/test-public-boundary.ps1
           ./.github/scripts/check-public-boundary.ps1
 
+  worker:
+    needs: public-boundary
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare-worker
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: cloudflare-worker/package-lock.json
+      - run: npm install --global npm@12.0.1 --ignore-scripts
+      - run: npm ci --strict-allow-scripts
+      - run: npm run check
+      - run: npx wrangler deploy --dry-run
+
   android:
     needs: public-boundary
     runs-on: ubuntu-latest
@@ -34,6 +52,10 @@ jobs:
           java-version: "17"
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4
+        with:
+          # O padrao da action inclui o pacote legado "tools", removido do
+          # repositorio do SDK em 09/2026; so platform-tools e necessario.
+          packages: platform-tools
       - run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
       - run: chmod +x gradlew
       # A chave do Maps nao e necessaria para compilar nem para os testes de JVM.
@@ -41,7 +63,7 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "MAPS_API_KEY=" >> local.properties
           echo "MAPS_API_KEY_INTERNAL=" >> local.properties
-      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug compileDebugAndroidTestKotlin
+      - run: ./gradlew :core:model:test :core:network:test testDebugUnitTest lintDebug assembleDebug compileDebugAndroidTestKotlin
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with:

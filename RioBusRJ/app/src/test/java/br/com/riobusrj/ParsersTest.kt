@@ -1,5 +1,6 @@
 package br.com.riobusrj
 
+import br.com.riobusrj.data.model.Fonte
 import br.com.riobusrj.data.network.ParseUtils
 import br.com.riobusrj.data.source.BrtParser
 import br.com.riobusrj.data.source.SppoParser
@@ -78,11 +79,8 @@ class ParsersTest {
         assertEquals(12.0, v[0].velocidadeKmh!!, 1e-6)
         assertEquals("volta", v[0].sentido)
         assertEquals(180f, v[0].direcaoGraus)
-        assertEquals(
-            LocalDateTime.parse("2026-08-16T12:02:00")
-                .atZone(ZoneId.of("America/Sao_Paulo")).toInstant().toEpochMilli(),
-            v[0].timestampMs
-        )
+        // "Z" é UTC de verdade desde setembro de 2026.
+        assertEquals(OffsetDateTime.parse("2026-08-16T12:02:00Z").toInstant().toEpochMilli(), v[0].timestampMs)
     }
 
     @Test
@@ -177,10 +175,57 @@ class ParsersTest {
             ]
         """.trimIndent()
 
-        val antigo = SppoParser.parseVeiculos(raw, setOf("979"), agoraMs = 2_000_000_000_000L)
+        val antigo = SppoParser.parseVeiculos(raw, setOf("979"), agoraMs = AGORA_SPPO_AGOSTO)
         assertEquals(1, antigo.size)
         assertEquals("979", antigo.single().linhaCodigo)
-        assertTrue(SppoParser.parseVeiculos(raw, setOf("779"), agoraMs = 2_000_000_000_000L).isEmpty())
+        assertTrue(SppoParser.parseVeiculos(raw, setOf("779"), agoraMs = AGORA_SPPO_AGOSTO).isEmpty())
+    }
+
+    @Test
+    fun `sppo sem qualquer timestamp preserva zero`() {
+        val raw = """[{"id_veiculo":"S1","latitude":-22.9,"longitude":-43.2,"servico":"100"}]"""
+
+        val veiculo = SppoParser.parseVeiculos(raw, setOf("100"), agoraMs = AGORA_SPPO_AGOSTO).single()
+
+        assertEquals(0L, veiculo.timestampMs)
+    }
+
+    private val AGORA_SPPO_AGOSTO = OffsetDateTime.parse("2026-08-18T12:02:00Z").toInstant().toEpochMilli()
+
+    // ---------- Regressão de 24/09/2026: SPPO em UTC e ônibus fantasmas ----------
+
+    private val agoraSetembro = OffsetDateTime.parse("2026-09-25T02:24:10Z").toInstant().toEpochMilli()
+
+    private fun pingSppo(prefixo: String, servico: String = "SN355", sentido: String = "I", datetime: String = "2026-09-25T02:24:02Z") =
+        """{"id_veiculo":"$prefixo","servico":"$servico","sentido":"$sentido","latitude":-22.90673,
+           "longitude":-43.18204,"velocidade":21.0,"direcao":165.1,"datetime":"$datetime"}"""
+
+    @Test
+    fun `sppo recusa payload inteiro de 3h antes em vez de mostra-lo como atual`() {
+        val raw = "[${pingSppo("B44571", datetime = "2026-09-24T23:24:02Z")}]"
+        assertTrue(SppoParser.parseVeiculos(raw, setOf("SN355"), agoraMs = agoraSetembro).isEmpty())
+    }
+
+    @Test
+    fun `sppo descarta ping atrasado quando o resto do payload e atual`() {
+        val raw = "[${pingSppo("B44571")},${pingSppo("B1", datetime = "2026-09-25T01:30:00Z")}]"
+        val v = SppoParser.parseVeiculos(raw, setOf("SN355"), agoraMs = agoraSetembro)
+        assertEquals(listOf("B44571"), v.map { it.prefixo })
+    }
+
+    @Test
+    fun `sppo marca sinal atrasado o gps com mais de 2 min que a origem ainda publica`() {
+        val raw = "[${pingSppo("B44571")},${pingSppo("D13151", datetime = "2026-09-25T02:20:10Z")}]"
+        val v = SppoParser.parseVeiculos(raw, setOf("SN355"), agoraMs = agoraSetembro)
+        assertEquals(mapOf("B44571" to false, "D13151" to true), v.associate { it.prefixo to it.sinalAtrasado })
+    }
+
+    @Test
+    fun `sppo oculta onibus sem sentido so na linha que informa sentido`() {
+        val raw = "[${pingSppo("B44571")},${pingSppo("GARAGEM", sentido = "")},${pingSppo("CIRC", sentido = "C")}," +
+            "${pingSppo("A", servico = "603", sentido = "")}]"
+        val v = SppoParser.parseVeiculos(raw, setOf("SN355", "603"), agoraMs = agoraSetembro)
+        assertEquals(setOf("B44571", "CIRC", "A"), v.map { it.prefixo }.toSet())
     }
 
     @Test
@@ -243,6 +288,29 @@ class ParsersTest {
     fun `brt ping com mais de 1h (garagem) e descartado`() {
         val umDiaDepois = 1782953672000L + 24 * 60 * 60_000
         assertEquals(0, BrtParser.parseVeiculos(brtReal, null, umDiaDepois).size)
+    }
+
+    @Test
+    fun `brt descarta sinal com mais de 10 min`() {
+        assertEquals(1, BrtParser.parseVeiculos(brtReal, null, 1782953672000L + 9 * 60_000).size)
+        assertEquals(0, BrtParser.parseVeiculos(brtReal, null, 1782953672000L + 11 * 60_000).size)
+    }
+
+    @Test
+    fun `brt descarta ignicao desligada e parado mas nao quem anda ou nao informa`() {
+        fun brt(codigo: String, extra: String) =
+            """{"codigo":"$codigo","linha":"50","latitude":-22.96,"longitude":-43.39,"dataHora":1782953672000,$extra}"""
+        val raw = """{"veiculos":[${brt("DESLIGADO", "\"ignicao\":0,\"velocidade\":1.8")},""" +
+            """${brt("LIGADO", "\"ignicao\":1,\"velocidade\":0")},${brt("SEM", "\"velocidade\":0")}]}"""
+        val v = BrtParser.parseVeiculos(raw, agoraMs = brtAgora)
+        assertEquals(setOf("LIGADO", "SEM"), v.map { it.prefixo }.toSet())
+    }
+
+    @Test
+    fun `brt sem timestamp nao finge ping atual`() {
+        val raw = """{"veiculos":[{"codigo":"B1","linha":"22","latitude":-23.0,"longitude":-43.3}]}"""
+
+        assertTrue(BrtParser.parseVeiculos(raw, agoraMs = brtAgora).isEmpty())
     }
 
     // ---------- ParseUtils ----------

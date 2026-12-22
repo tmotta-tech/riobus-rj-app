@@ -29,7 +29,9 @@ function Test-Scenario([string]$Name, [string[]]$Commits, [bool]$ExpectedPass) {
 
 try {
     Test-Scenario "limpo" @("SPPO, BRT e GTFS publicos") $true
-    Test-Scenario "fonte-privada" @(("de" + "tro")) $false
+    Test-Scenario "fonte-citada" @("DETRO aparece como fonte indisponivel") $true
+    Test-Scenario "credencial-privada" @(("guid" + "Identificacao=x")) $false
+    Test-Scenario "email-pessoal" @(("alguem@" + "gmail.com")) $false
     Test-Scenario "dominio-backend" @(("workers" + ".dev")) $false
     Test-Scenario "chave-google" @(("AI" + "za" + ("A" * 35))) $false
     Test-Scenario "apagado-depois" @(("ex" + "all"), "conteudo removido") $false

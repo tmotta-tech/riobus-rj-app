@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "description": "Politica versionada para o relatorio do MobilityData GTFS Validator 8.0.1 (Gate C / Bloqueio 1). O validador informa apenas se o processo terminou; esta politica decide se o CONTEUDO do relatorio e aceitavel, comparando com o baseline aprovado do snapshot de agosto (760 erros, todos trip_distance_exceeds_shape_distance; 7761 avisos). Qualquer codigo de ERROR novo ou aumento acima da tolerancia e rejeitado; avisos apenas sao reportados, com um sinalizador nao bloqueante se o total crescer muito.",
+  "validatorVersion": "8.0.1",
+  "tolerance": 0.10,
+  "allowedErrorCodes": {
+    "trip_distance_exceeds_shape_distance": {
+      "baselineCount": 760,
+      "note": "Unico codigo de ERROR observado no feed de agosto (aprovado) e no candidato de junho (rejeitado por outros gates). maxCount efetivo = ceil(760 * 1.10) = 836."
+    }
+  },
+  "warningTotalBaseline": 7761,
+  "warningTotalMaxRatio": 1.5
+}

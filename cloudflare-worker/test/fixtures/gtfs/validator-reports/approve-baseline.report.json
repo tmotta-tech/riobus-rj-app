@@ -1,0 +1,8 @@
+{
+  "notices": [
+    { "code": "trip_distance_exceeds_shape_distance", "severity": "ERROR", "totalNotices": 760, "sampleNotices": [{ "tripId": "REDACTED" }] },
+    { "code": "unknown_column", "severity": "WARNING", "totalNotices": 7761, "sampleNotices": [{ "filename": "routes.txt" }] }
+  ],
+  "validationTimeSeconds": 42.5,
+  "memoryUsageRecords": []
+}

@@ -10,7 +10,7 @@ import org.junit.Test
 
 class MarkerPersistencePolicyTest {
 
-    private val agora = 1_000_000L
+    private val agora = 1_791_900_000_000L
 
     private fun veiculo(
         prefixo: String,
@@ -63,7 +63,7 @@ class MarkerPersistencePolicyTest {
             prefixo = "STALE",
             latitude = -22.9,
             longitude = -43.2,
-            recebidoEmMs = agora - 6 * 60_000
+            recebidoEmMs = agora - 46 * 60_000
         ).copy(timestampMs = agora + 60_000)
 
         assertEquals(0.35f, alphaMarcador(stale, agora))
@@ -86,9 +86,77 @@ class MarkerPersistencePolicyTest {
     }
 
     @Test
+    fun `ping com GPS velho que acabou de chegar nao aparece como ao vivo`() {
+        val atrasado = veiculo("ATRASADO", -22.9, -43.2, recebidoEmMs = agora)
+            .copy(timestampMs = agora - 46 * 60_000)
+
+        assertEquals(46 * 60_000L, idadeObservacaoMs(atrasado, agora))
+        assertEquals(0.35f, alphaMarcador(atrasado, agora))
+        assertTrue(selecionarMarcadores(listOf(atrasado), ocultarInativos = true, agoraMs = agora).isEmpty())
+    }
+
+    @Test
+    fun `gps lento de ate 30 min continua ativo e so depois esmaece`() {
+        val lento = veiculo("LENTO", -22.9, -43.2, recebidoEmMs = agora).copy(timestampMs = agora - 29 * 60_000)
+        assertEquals(1f, alphaMarcador(lento, agora), 0f)
+        assertEquals(1, selecionarMarcadores(listOf(lento), ocultarInativos = true, agoraMs = agora).size)
+
+        val inativo = lento.copy(timestampMs = agora - 31 * 60_000)
+        assertEquals(0.6f, alphaMarcador(inativo, agora), 0f)
+        assertTrue(selecionarMarcadores(listOf(inativo), ocultarInativos = true, agoraMs = agora).isEmpty())
+    }
+
+    @Test
+    fun `idade soma atraso na chegada e tempo desde o recebimento`() {
+        val v = veiculo("V", -22.9, -43.2, recebidoEmMs = agora - 30_000)
+            .copy(timestampMs = agora - 50_000)
+
+        assertEquals(50_000L, idadeObservacaoMs(v, agora))
+    }
+
+    @Test
+    fun `DETRO e ping sem horario ficam so com o recebimento`() {
+        val detro = veiculo("D", -22.9, -43.2, recebidoEmMs = agora - 10_000)
+            .copy(fonte = Fonte.DETRO, timestampMs = agora - 3 * 60 * 60_000)
+        val semHora = veiculo("S", -22.9, -43.2, recebidoEmMs = agora - 10_000).copy(timestampMs = 0)
+
+        assertEquals(10_000L, idadeObservacaoMs(detro, agora))
+        assertEquals(10_000L, idadeObservacaoMs(semHora, agora))
+    }
+
+    @Test
     fun `tempo da posicao mostra idade do ping em vez da velocidade`() {
         assertEquals("45s", tempoDesdePing(agora - 45_000, agora))
         assertEquals("2 min", tempoDesdePing(agora - 2 * 60_000, agora))
         assertEquals("—", tempoDesdePing(agora - 3_600_000, agora))
+    }
+
+    @Test
+    fun `sinal atrasado na origem fica ativo enquanto a fonte continua trazendo`() {
+        // GPS de 8 min atrás, mas chegou nesta consulta: ativo, opacidade cheia.
+        val atrasado = veiculo("C47467", -22.9, -43.3)
+            .copy(timestampMs = agora - 8 * 60_000, sinalAtrasado = true)
+        // Sem a marca, o GPS é a única medida: 31 min passa do limite de inativo.
+        val parado = veiculo("A1", -22.9, -43.3).copy(timestampMs = agora - 31 * 60_000)
+
+        val visiveis = selecionarMarcadores(listOf(atrasado, parado), ocultarInativos = true, agoraMs = agora)
+        assertEquals(listOf("C47467"), visiveis.map { it.prefixo })
+        assertEquals(1f, alphaMarcador(atrasado, agora), 0f)
+    }
+
+    @Test
+    fun `sinal atrasado que parou de chegar esmaece e some como os outros`() {
+        val base = veiculo("C47467", -22.9, -43.3).copy(timestampMs = agora - 8 * 60_000, sinalAtrasado = true)
+
+        val ha29Min = base.copy(recebidoEmMs = agora - 29 * 60_000)
+        assertEquals(1f, alphaMarcador(ha29Min, agora), 0f)
+
+        val ha31Min = base.copy(recebidoEmMs = agora - 30 * 60_000 - 1)
+        assertEquals(0.6f, alphaMarcador(ha31Min, agora), 0f)
+        assertTrue(selecionarMarcadores(listOf(ha31Min), ocultarInativos = true, agoraMs = agora).isEmpty())
+        assertEquals(1, selecionarMarcadores(listOf(ha31Min), ocultarInativos = false, agoraMs = agora).size)
+
+        val ha46Min = base.copy(recebidoEmMs = agora - 45 * 60_000 - 1)
+        assertEquals(0.35f, alphaMarcador(ha46Min, agora), 0f)
     }
 }

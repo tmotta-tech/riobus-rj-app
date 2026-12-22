@@ -28,6 +28,13 @@ captures/
 .cxx/
 local.properties.bak
 
+# === Node / Cloudflare Worker =============================================
+node_modules/
+.wrangler/
+.wrangler-dry-run-*/
+coverage/
+*.tsbuildinfo
+
 # === Artefatos de build ===================================================
 *.apk
 *.aab
@@ -37,7 +44,6 @@ local.properties.bak
 release-sha256.txt
 
 # === Trabalho descartavel =================================================
-_to_delete/
 *.log
 *.cpuprofile
 *.tmp
@@ -47,3 +53,4 @@ _to_delete/
 .DS_Store
 Thumbs.db
 desktop.ini
+
