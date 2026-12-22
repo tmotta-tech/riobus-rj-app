@@ -52,6 +52,10 @@ jobs:
           java-version: "17"
           cache: gradle
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4
+        with:
+          # O padrao da action inclui o pacote legado "tools", removido do
+          # repositorio do SDK em 09/2026; so platform-tools e necessario.
+          packages: platform-tools
       - run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
       - run: chmod +x gradlew
       # A chave do Maps nao e necessaria para compilar nem para os testes de JVM.
