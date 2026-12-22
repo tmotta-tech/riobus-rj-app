@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "riobus-rj",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "vars": {
+    // Soma a API ITS ao GTFS-RT dos onibus, pelo objeto prefeitura/atual (src/its-fonte.ts).
+    // "ligada" ou "desligada".
+    "ITS_POR_LINHA": "ligada",
+    // BRT: "legado" le a /gps/brt e troca sozinho; "nova" le a ITS. Os onibus nao tem chave:
+    // a /gps/sppo saiu do ar em 11/2026 e a base e sempre GTFS-RT + ITS (src/base-nova.ts).
+    "FONTE_BRT": "nova"
+  },
+  "kv_namespaces": [
+    // Tabela de rotas, manifesto do GTFS e manifesto do app. Troque pelo id do seu namespace.
+    { "binding": "CATALOG_STORE", "id": "SEU_KV_NAMESPACE_ID" }
+  ],
+  "r2_buckets": [
+    // GTFS validado que o app baixa (/gtfs/schedule); publicado pelo workflow gtfs.yml.
+    { "binding": "GTFS_BUCKET", "bucket_name": "riobus-rj-gtfs" },
+    // Autoatualizacao do APK (rotas /app/versao e /app/apk); publicada pelo ci.yml.
+    { "binding": "APP_BUCKET", "bucket_name": "riobus-rj-app" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "UPSTREAM_COORDINATOR", "class_name": "UpstreamCoordinator" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UpstreamCoordinator"] }
+  ],
+  "ratelimits": [
+    {
+      "name": "REQUEST_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "UPSTREAM_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
+  "triggers": {
+    "crons": ["17 * * * *"]
+  }
+}

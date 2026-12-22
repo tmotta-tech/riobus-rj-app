@@ -1,0 +1,4 @@
+route_id,service_id,trip_id,shape_id
+R100,WEEKDAY,T100,SH100
+R014,WEEKDAY,T014,SH014
+R135,WEEKDAY,T135,SH135

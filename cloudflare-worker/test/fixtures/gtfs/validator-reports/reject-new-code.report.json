@@ -1,0 +1,8 @@
+{
+  "notices": [
+    { "code": "trip_distance_exceeds_shape_distance", "severity": "ERROR", "totalNotices": 760, "sampleNotices": [] },
+    { "code": "foreign_key_violation", "severity": "ERROR", "totalNotices": 3, "sampleNotices": [{ "fieldName": "route_id" }] }
+  ],
+  "validationTimeSeconds": 40.1,
+  "memoryUsageRecords": []
+}

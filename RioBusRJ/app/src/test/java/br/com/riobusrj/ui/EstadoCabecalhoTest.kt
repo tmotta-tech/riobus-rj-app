@@ -10,11 +10,11 @@ import org.junit.Test
 
 class EstadoCabecalhoTest {
 
-    private val comLinha = UiState(selecionadas = listOf(LinhaSelecionada.Sppo("100")))
+    private val comLinha = CabecalhoState(selecionadas = listOf(LinhaSelecionada.Sppo("100")))
 
     @Test
     fun `sem linha nenhuma o cabecalho fica em espera`() {
-        assertEquals(EstadoCabecalho.EM_ESPERA, estadoCabecalho(UiState()))
+        assertEquals(EstadoCabecalho.EM_ESPERA, estadoCabecalho(CabecalhoState()))
     }
 
     @Test
@@ -26,6 +26,10 @@ class EstadoCabecalhoTest {
     @Test
     fun `buscando aparece durante a rodada`() {
         assertEquals(EstadoCabecalho.BUSCANDO, estadoCabecalho(comLinha.copy(atualizando = true)))
+        assertEquals(
+            EstadoCabecalho.BUSCANDO,
+            estadoCabecalho(comLinha.copy(carregandoCatalogo = true))
+        )
     }
 
     @Test
@@ -37,9 +41,26 @@ class EstadoCabecalhoTest {
     }
 
     @Test
+    fun `erro de fonte nao exibe ao vivo`() {
+        val state = comLinha.copy(
+            statusFontes = mapOf(Fonte.SPPO to StatusFonte(EstadoFonte.ERROR))
+        )
+
+        assertEquals(EstadoCabecalho.SINAL_ATRASADO, estadoCabecalho(state))
+    }
+
+    @Test
     fun `tudo em ordem mostra ao vivo`() {
         val state = comLinha.copy(
             statusFontes = mapOf(Fonte.SPPO to StatusFonte(EstadoFonte.FRESH))
+        )
+        assertEquals(EstadoCabecalho.AO_VIVO, estadoCabecalho(state))
+    }
+
+    @Test
+    fun `DETRO sem horario do GPS mas com consulta em dia mostra ao vivo`() {
+        val state = comLinha.copy(
+            statusFontes = mapOf(Fonte.DETRO to StatusFonte(EstadoFonte.FRESH, semHorarioGps = true))
         )
         assertEquals(EstadoCabecalho.AO_VIVO, estadoCabecalho(state))
     }

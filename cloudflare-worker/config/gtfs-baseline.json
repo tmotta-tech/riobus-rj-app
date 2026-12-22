@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "description": "Baseline aprovado do snapshot de agosto usado na analise de migracao GTFS.",
+  "counts": {
+    "routes": 498,
+    "trips": 17525,
+    "stops": 7722,
+    "stopTimes": 1033704,
+    "shapes": 969
+  }
+}

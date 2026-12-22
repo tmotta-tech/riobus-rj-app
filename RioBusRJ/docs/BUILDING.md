@@ -8,7 +8,7 @@ producao.
 
 No Windows, o Gradle requer Java 17 ou versao compativel com `java` no `PATH` e
 as inspecoes do APK requerem `ANDROID_HOME`. Defina ambos antes de montar. O JBR
-incluido no Android Studio e uma opcao valida; nesta maquina, o JBR validado e
+incluido no Android Studio e uma opcao valida; o validado foi o
 OpenJDK 21.0.10. Os comandos abaixo definem variaveis apenas para a janela atual
 do PowerShell:
 
@@ -20,8 +20,8 @@ java -version
 ```
 
 Confirme a pasta de build-tools instalada e use a versao exibida nos comandos
-de verificacao. Nesta maquina, o caminho validado foi
-`C:\Users\thiag\AppData\Local\Android\Sdk\build-tools\36.0.0`:
+de verificacao. No Windows, o caminho
+padrao e `%LOCALAPPDATA%\Android\Sdk\build-tools\36.0.0`:
 
 ```powershell
 Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory | Select-Object -ExpandProperty Name
@@ -88,21 +88,5 @@ Get-FileHash app\build\outputs\bundle\release\app-release.aab -Algorithm SHA256
 ```
 
 O gate falha antes da publicacao quando a assinatura estiver incompleta ou o
-arquivo nao existir. Em CI, o keystore e decodificado apenas no diretorio
-temporario do runner e removido ao final da execucao. A publicacao desabilita
-o Configuration Cache e o daemon para que segredos de assinatura nao sejam
-persistidos entre execucoes.
-
-No GitHub, configure o environment `production` com required reviewers e sem
-permitir que o iniciador aprove a propria execucao. Cadastre nele, e nao como
-secrets gerais usados por push ou pull request, `RIOBUS_KEYSTORE_BASE64`,
-`RIOBUS_KEYSTORE_PASSWORD`, `RIOBUS_KEY_ALIAS` e `RIOBUS_KEY_PASSWORD`. O release
-somente e elegivel em `workflow_dispatch`, com `publish_release=true`, na branch
-principal; o environment libera os secrets apenas depois da aprovacao.
-
-O validador estatico e suas fixtures sao controles de regressao do workflow,
-nao uma fronteira contra codigo malicioso e nao protege contra um PR que altere
-o workflow e o proprio validador/hash em conjunto. A barreira de seguranca
-continua sendo externa ao repositorio: protecao da branch principal e aprovacao
-obrigatoria por required reviewers no environment `production` antes de liberar
-secrets; a revisao deve abranger conjuntamente workflow, validador e hashes.
+arquivo nao existir. O Configuration Cache e o daemon ficam desabilitados para que
+segredos de assinatura nao sejam persistidos entre execucoes.

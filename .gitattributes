@@ -1,7 +1,5 @@
 # Normaliza fim de linha: desenvolvimento no Windows, CI no Ubuntu.
-# Sem isto, todo arquivo aparece integralmente modificado ao trocar de
-# plataforma — foi o que fez os clones em .publish/ parecerem divergentes
-# quando na verdade so mudava CRLF/LF.
+# Sem isto, todo arquivo aparece modificado ao trocar de plataforma.
 * text=auto eol=lf
 
 # Scripts que o Windows executa nativamente mantem CRLF.

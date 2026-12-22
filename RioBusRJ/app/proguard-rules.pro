@@ -8,6 +8,12 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+# O WorkManager cria o banco Room por reflexao na inicializacao do app.
+# R8 pode remover o construtor vazio de WorkDatabase_Impl no release.
+-keepclassmembers class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
+}
+
 # OkHttp
 -dontwarn okhttp3.**
 -dontwarn okio.**

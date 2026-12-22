@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,7 +40,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +79,9 @@ object RioBusShape {
 
 /** Espessura padrão de borda de cartão no handoff. */
 val BordaCartao: Dp = 1.5.dp
+
+/** Mínimo Material para qualquer alvo acionável, independente do desenho visual. */
+internal const val TOUCH_TARGET_MIN_DP = 48
 
 /**
  * Cartão do handoff: superfície `card`, borda de 1,5 dp e raio configurável.
@@ -173,7 +178,7 @@ fun BotaoPrimario(
     }
 }
 
-/** Botão compacto de 34 dp ("Atualizar", "Tentar"). */
+/** Botão compacto visualmente discreto, mas com alvo mínimo Material de 48 dp. */
 @Composable
 fun BotaoCompacto(
     texto: String,
@@ -189,11 +194,13 @@ fun BotaoCompacto(
         shape = RioBusShape.botaoPequeno,
         onClick = onClick,
         enabled = habilitado,
-        modifier = modifier.height(34.dp)
+        modifier = modifier.heightIn(min = TOUCH_TARGET_MIN_DP.dp)
     ) {
+        // A Surface ja repassa os 48 dp minimos ao conteudo; fillMaxHeight aqui
+        // esticaria o botao ate a altura livre do pai.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxHeight().padding(horizontal = 12.dp)
+            modifier = Modifier.padding(horizontal = 12.dp)
         ) {
             if (icone != null) {
                 Icon(icone, null, tint = corTexto, modifier = Modifier.size(16.dp))
@@ -204,7 +211,7 @@ fun BotaoCompacto(
     }
 }
 
-/** Botão-ícone quadrado de 36 dp em cartão com borda (fechar da folha). */
+/** Botão-ícone em cartão com borda e alvo mínimo Material de 48 dp. */
 @Composable
 fun BotaoIconeCartao(
     icone: ImageVector,
@@ -220,7 +227,12 @@ fun BotaoIconeCartao(
         shape = shape,
         border = BorderStroke(BordaCartao, LocalRioBusTokens.current.border),
         onClick = onClick,
-        modifier = modifier.size(lado).semantics { contentDescription = descricao }
+        modifier = modifier
+            .sizeIn(
+                minWidth = lado.coerceAtLeast(TOUCH_TARGET_MIN_DP.dp),
+                minHeight = lado.coerceAtLeast(TOUCH_TARGET_MIN_DP.dp)
+            )
+            .semantics { contentDescription = descricao }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icone, null, tint = tint, modifier = Modifier.size(lado * .53f))
@@ -332,31 +344,50 @@ fun BarraShimmer(cor: Color, modifier: Modifier = Modifier) {
 }
 
 /**
- * A seta do marcador desenhada em Compose — usada onde o ícone aparece fora do
- * mapa (faixa de sentido, cartão de primeiro uso). É a mesma geometria de
- * `MarkerIcons`: polígono 50% 0 · 100% 100% · 50% 76% · 0 100%.
+ * A gota do marcador (9b) desenhada em Compose — o indicador de cor da linha
+ * fora do mapa: fichas do seletor, cartão de primeiro uso, detalhe do veículo.
+ * Mesma geometria de `MarkerIcons.caminhoGota`: contorno branco, miolo branco
+ * e a ponta apontando [rumoGraus].
  */
 @Composable
-fun SetaLinha(
+fun Gota(
     cor: Color,
     modifier: Modifier = Modifier,
+    lado: Dp = 13.dp,
     rumoGraus: Float = 0f,
-    largura: Dp = 14.dp,
-    altura: Dp = 17.dp
+    contorno: Dp = 2.dp,
+    miolo: Dp = 3.dp,
+    fio: Color = Color.Transparent
 ) {
     Box(
         modifier
-            .size(largura, altura)
-            .rotate(rumoGraus)
-            .drawBehind { drawPath(caminhoSeta(size), cor) }
+            .size(lado)
+            .drawBehind {
+                val r = size.minDimension / 2f
+                val c = Offset(size.width / 2f, size.height / 2f)
+                val traco = contorno.toPx()
+                rotate(rumoGraus + 135f, c) {
+                    if (fio != Color.Transparent) {
+                        drawPath(caminhoGota(c, r + 1.dp.toPx()), fio)
+                    }
+                    drawPath(caminhoGota(c, r), Color.White)
+                    drawPath(caminhoGota(c, r - traco), cor)
+                }
+                if (miolo > 0.dp) drawCircle(Color.White, radius = miolo.toPx() / 2f, center = c)
+            }
     )
 }
 
-internal fun DrawScope.caminhoSeta(tamanho: Size): Path = Path().apply {
-    moveTo(tamanho.width * .5f, 0f)
-    lineTo(tamanho.width, tamanho.height)
-    lineTo(tamanho.width * .5f, tamanho.height * .76f)
-    lineTo(0f, tamanho.height)
+/** Círculo de raio [r] com o quadrante inferior esquerdo trocado pelo canto do quadrado. */
+internal fun caminhoGota(c: Offset, r: Float): Path = Path().apply {
+    moveTo(c.x - r, c.y + r)
+    lineTo(c.x, c.y + r)
+    arcTo(
+        androidx.compose.ui.geometry.Rect(c.x - r, c.y - r, c.x + r, c.y + r),
+        startAngleDegrees = 90f,
+        sweepAngleDegrees = -270f,
+        forceMoveTo = false
+    )
     close()
 }
 
@@ -400,7 +431,7 @@ fun LinhaAcao(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
     ) {

@@ -5,29 +5,22 @@
 
     <!-- Ações (contentDescription) -->
     <string name="acao_minha_localizacao">Centralizar na minha localização</string>
-    <string name="acao_atualizar">Atualizar agora</string>
     <string name="acao_escolher_linhas">Escolher linhas</string>
     <string name="acao_ocultar_inativos">Ocultar ônibus parados</string>
-    <string name="acao_mostrar_inativos">Mostrar ônibus parados</string>
     <string name="acao_remover_linha">Remover %1$s</string>
 
     <!-- Estado vazio (primeira execução) -->
     <string name="vazio_titulo">Nenhuma linha ainda</string>
     <string name="vazio_desc">Escolha as linhas que você usa. Os ônibus aparecem no mapa em tempo real, cada linha com sua cor.</string>
-    <string name="vazio_botao">Escolher linhas</string>
 
     <!-- Seletor -->
-    <string name="seletor_busca_placeholder">Número da linha ou destino</string>
+    <string name="seletor_busca_placeholder">Número, destino ou bairro</string>
     <string name="seletor_sem_resultado">Nenhuma linha encontrada para \"%1$s\"</string>
-    <string name="seletor_concluir">Concluir</string>
-    <string name="seletor_opcoes">Opções</string>
     <string name="seletor_sec_brt">BRT</string>
     <string name="seletor_sec_municipal">Ônibus do Rio</string>
     <string name="seletor_sec_intermunicipal">Intermunicipais (Niterói, Caxias…)</string>
     <string name="seletor_brt_todos">Todos os corredores BRT</string>
     <string name="seletor_brt_todos_desc">TransOeste, TransCarioca e TransOlímpica</string>
-    <string name="seletor_adicionar">Adicionar</string>
-    <string name="seletor_remover">Remover</string>
     <string name="seletor_download_titulo">Download em dados móveis</string>
     <string name="seletor_download_mensagem">Você está em dados móveis. O catálogo com os nomes das linhas tem cerca de 25 MB. Baixar mesmo assim?</string>
     <string name="seletor_baixar">Baixar</string>
@@ -49,12 +42,12 @@
         <item quantity="one">Catálogo municipal atualizado (%1$d linha)</item>
         <item quantity="other">Catálogo municipal atualizado (%1$d linhas)</item>
     </plurals>
+    <string name="msg_catalogo_ja_atualizado">Catálogo municipal já está atualizado</string>
     <string name="msg_falha_catalogo">Falha ao baixar catálogo: %1$s</string>
     <string name="msg_falha_catalogo_motivo_padrao">erro de rede</string>
-    <string name="msg_sem_operadoras_novas">Nenhuma operadora nova encontrada</string>
-    <string name="msg_operadoras_novas">Novas operadoras: %1$s</string>
     <string name="msg_guia_indisponivel">Paradas e horários ainda não estão disponíveis para esta linha</string>
     <string name="msg_onibus_chegando">Linha %1$s chegando perto de %2$s</string>
+    <string name="msg_onibus_chegando_min">Linha %1$s chega em ~%3$d min em %2$s</string>
 
     <!-- Rótulos do cabeçalho do mapa -->
     <string name="cabecalho_ao_vivo">AO VIVO</string>
@@ -62,4 +55,316 @@
     <string name="cabecalho_sinal_atrasado">SINAL ATRASADO</string>
     <string name="cabecalho_sem_conexao">SEM CONEXÃO</string>
     <string name="cabecalho_em_espera">EM ESPERA</string>
+
+    <!-- Rótulos de métrica (cartão do mapa e folha de detalhe) -->
+    <string name="metrica_na_posicao">NA POSIÇÃO</string>
+    <string name="metrica_velocidade">VELOCIDADE</string>
+    <string name="metrica_ultimo_ping">ÚLTIMO PING</string>
+    <string name="metrica_consulta">CONSULTA</string>
+    <string name="veiculo_sem_horario_gps">Horário do GPS não informado pela fonte. O tempo acima é o da última consulta; a posição pode ser um pouco mais antiga.</string>
+    <string name="veiculo_sinal_atrasado">Sinal atrasado (%1$d min)</string>
+    <string name="veiculo_sinal_atrasado_desc">A Prefeitura publica a posição deste ônibus com atraso. Ele está em serviço, mas já andou desde então — por isso fica sem previsão de chegada.</string>
+    <string name="metrica_de_voce">DE VOCÊ</string>
+    <string name="metrica_estimativa_teorica">ESTIMATIVA TEÓRICA · LINHA RETA</string>
+    <string name="metrica_chegada_ponto">CHEGA NO SEU PONTO</string>
+    <string name="proximo_rotulo">PRÓXIMO NO SEU PONTO</string>
+    <string name="proximo_ponto">%1$s · a %2$d m de você</string>
+    <string name="proximo_descricao">Linha %1$s chega em %2$s minutos no ponto %3$s</string>
+    <string name="proximo_no_percurso">No percurso, perto de você</string>
+    <string name="proximo_marque_seu_ponto">Toque e segure no mapa para marcar seu ponto</string>
+    <string name="opcoes_cartao_proximo">Cartão de chegada</string>
+    <string name="opcoes_cartao_proximo_sub">quanto falta para o próximo ônibus chegar ao seu ponto</string>
+    <string name="dica_marcar_lugar">Linha intermunicipal: toque e segure no mapa onde vai embarcar para ser avisado quando o ônibus estiver chegando.</string>
+    <string name="dica_entendi">Entendi</string>
+    <string name="novidades_titulo">O que há de novo</string>
+    <string name="novidades_versao">Versão %1$s</string>
+    <string name="novidades_16_previsao">Previsão de chegada até o seu ponto, em faixa de minutos</string>
+    <string name="novidades_16_cartao">Cartão “Próximo no seu ponto”, que dá para desligar nas Configurações</string>
+    <string name="novidades_16_detro">Linhas intermunicipais: toque e segure no mapa onde vai embarcar para ser avisado</string>
+    <string name="novidades_16_sentido">Aviso de chegada só para ônibus no sentido certo</string>
+    <string name="novidades_16_transito">Trânsito no mapa, em Configurações › Mapa</string>
+    <string name="local_marcado">Local marcado</string>
+    <string name="ponto_embarque">Ponto: %1$s</string>
+    <string name="ponto_ja_passou">Já passou do ponto %1$s</string>
+    <string name="ponto_caminhada">a %1$d m de você</string>
+    <string name="tracado_detro_oficial">Traçado oficial DETRO</string>
+    <string name="tracado_reconstruido">Rota aproximada · traçado reconstruído</string>
+    <string name="tracado_reconstruido_desc">Geometria estimada a partir do itinerário; pode divergir da operação real.</string>
+    <string name="metrica_unidade_kmh">km/h</string>
+    <string name="metrica_sufixo_atras">atrás</string>
+
+    <!-- Tempo relativo -->
+    <string name="tempo_agora">agora</string>
+    <string name="tempo_ha_minutos">há %1$d min</string>
+    <string name="tempo_ha_pouco">há pouco</string>
+    <string name="tempo_atualizado">atualizado %1$s</string>
+
+    <!-- Cartão do veículo e detalhe -->
+    <string name="veiculo_prefixo_sentido">prefixo %1$s · sentido %2$s</string>
+    <string name="veiculo_prefixo_sem_sentido">prefixo %1$s · sentido indisponível</string>
+    <string name="veiculo_sem_metricas">Velocidade e rumo indisponíveis sem sinal</string>
+    <string name="veiculo_compartilhar">Compartilhar veículo</string>
+    <string name="veiculo_fechar_detalhe">Fechar detalhe</string>
+    <string name="veiculo_fechar">Fechar veículo</string>
+    <string name="veiculo_seguir">Seguir este carro</string>
+    <string name="veiculo_parar_seguir">Parar de seguir</string>
+    <string name="veiculo_compartilhar_texto">RioBus RJ · linha %1$s · prefixo %2$s</string>
+
+    <!-- Estados do mapa -->
+    <string name="mapa_sem_veiculos">Nenhum ônibus no ar</string>
+    <string name="mapa_sem_veiculos_desc">Fora do horário de operação ou sem GPS na frota</string>
+    <string name="mapa_sem_veiculos_padrao">Sem veículos reportando</string>
+    <string name="mapa_consulta_falhou">Não foi possível consultar</string>
+    <string name="mapa_consulta_falhou_desc">A fonte selecionada não respondeu na última tentativa</string>
+    <string name="mapa_consulta_tentar_novamente">Tente atualizar novamente em instantes</string>
+    <string name="mapa_ultimo_as">%1$s · último às %2$s</string>
+    <string name="mapa_ultima_posicao">Mostrando a última posição conhecida</string>
+    <string name="mapa_tentar">Tentar</string>
+    <string name="mapa_nova_tentativa">%1$s · nova tentativa em %2$d s</string>
+    <string name="mapa_fechar_aviso">Fechar aviso</string>
+    <string name="mapa_abrir_opcoes">Abrir configurações</string>
+    <string name="mapa_linha">Linha %1$s</string>
+
+    <!-- Localização -->
+    <string name="local_desligada">Localização desligada</string>
+    <string name="local_para_centralizar">para centralizar o mapa em você</string>
+    <string name="local_ativar">Ativar localização</string>
+    <string name="local_ativar_curto">Ativar</string>
+    <string name="local_explicacao">Ative somente se quiser centralizar o mapa em você.</string>
+    <string name="local_dispensar">Dispensar aviso de localização</string>
+
+    <!-- Seletor: opções -->
+    <string name="opcoes_tema">Tema</string>
+    <string name="opcoes_catalogo">Catálogo de linhas</string>
+    <string name="opcoes_catalogo_atualizando">Atualizando…</string>
+    <string name="opcoes_tracados">Mostrar traçados das linhas</string>
+    <string name="opcoes_tracados_sub">linhas selecionadas no mapa</string>
+    <string name="opcoes_transito">Mostrar trânsito</string>
+    <string name="opcoes_transito_sub">vias coloridas conforme o trânsito agora</string>
+    <string name="opcoes_tracados_todas">Traçados de todas as linhas</string>
+    <string name="opcoes_projecao_tracado">Ônibus andando entre atualizações</string>
+    <string name="opcoes_projecao_tracado_sub">seguem o traçado na velocidade média até o próximo sinal</string>
+    <string name="opcoes_projecao_tracado_desligada">desligada por enquanto, para ajustes</string>
+    <string name="atualizacao_obrigatoria">Esta versão do app está desatualizada e pode deixar de mostrar os ônibus. Atualize para continuar.</string>
+    <string name="atualizacao_obrigatoria_acao">Atualizar</string>
+    <string name="opcoes_tracados_todas_sub">modo extra: desenha todas, mesmo acima de 3 linhas</string>
+    <string name="opcoes_ocultar_parados_sub">sem movimento há mais de 5 min</string>
+    <string name="licencas_titulo">Licenças de código aberto</string>
+    <string name="licencas_subtitulo">Avisos das fontes incluídas no aplicativo</string>
+    <string name="licencas_fontes">Manrope · Barlow · JetBrains Mono</string>
+    <string name="licencas_carregando">Carregando texto da licença…</string>
+    <string name="licencas_indisponivel">Não foi possível abrir o texto da licença incluído no aplicativo.</string>
+    <string name="licencas_fechar">Fechar</string>
+
+    <!-- Seletor: busca -->
+    <string name="busca_limpar">Limpar busca</string>
+    <string name="busca_acompanhar">Acompanhar linha \"%1$s\"</string>
+    <string name="busca_linha">linha %1$s</string>
+    <string name="busca_brt_linha">BRT linha %1$s</string>
+    <string name="busca_brt_linha_sub">Somente veículos do BRT %1$s</string>
+    <string name="seletor_sem_catalogo">Nomes disponíveis após baixar o catálogo (Configurações)</string>
+    <string name="seletor_fora_catalogo">Código fora do catálogo</string>
+    <string name="acao_atualizar_curto">Atualizar</string>
+
+    <!-- Guia da linha -->
+    <string name="guia_subtitulo">Paradas e frequência programada</string>
+    <string name="guia_detro_subtitulo">Aviso de chegada</string>
+    <string name="guia_detro_explicacao">As linhas intermunicipais não têm pontos de parada publicados. Marque onde você vai embarcar e o app avisa quando um ônibus desta linha estiver chegando lá, pelo percurso e no sentido certo.</string>
+    <string name="guia_detro_avisar_aqui">Avisar na minha posição</string>
+    <string name="guia_detro_toque_longo">Ou toque e segure no mapa sobre o lugar onde vai embarcar.</string>
+    <string name="guia_detro_marcados">Lugares marcados</string>
+    <string name="guia_detro_remover">Remover</string>
+    <string name="marcar_titulo">Avisar quando o ônibus chegar aqui?</string>
+    <string name="marcar_texto">O aviso sai uns 8 minutos antes, pelo percurso da linha. É uma estimativa: o DETRO só atualiza a posição a cada minuto.</string>
+    <string name="marcar_escolher_linha">Qual linha?</string>
+    <string name="marcar_confirmar">Avisar</string>
+    <string name="marcar_cancelar">Cancelar</string>
+    <string name="marcar_feito">Aviso criado para a linha %1$s</string>
+    <string name="marcar_sem_local">Ligue a localização para avisar na sua posição</string>
+    <string name="remover_local_titulo">Remover este aviso?</string>
+    <string name="remover_local_texto">Você deixa de ser avisado quando a linha %1$s chegar em %2$s.</string>
+    <string name="guia_fechar">Fechar paradas e horários</string>
+    <string name="guia_sem_gtfs">Atualize o catálogo GTFS para consultar paradas e horários desta linha.</string>
+    <string name="guia_programacao_vencida">Paradas e horários podem estar desatualizados: a programação da prefeitura guardada no app valia até %1$s. Os ônibus no mapa continuam ao vivo.</string>
+    <string name="guia_sentido_desconhecido">Sentido não informado</string>
+    <string name="guia_referencia">referência %1$s</string>
+    <string name="guia_aviso_ligado">Aviso ligado</string>
+    <string name="guia_avisar">Avisar</string>
+
+    <!-- Descrição acessível dos chips do cabeçalho -->
+    <string name="chip_buscando">buscando veículos</string>
+    <plurals name="chip_no_ar">
+        <item quantity="one">%1$d veículo no ar</item>
+        <item quantity="other">%1$d veículos no ar</item>
+    </plurals>
+    <string name="chip_sem_veiculos">nenhum veículo no ar</string>
+    <string name="chip_acao_filtrada">filtro ativo. Toque para mostrar todas; toque e segure para remover</string>
+    <string name="chip_acao_normal">Toque para filtrar; toque e segure para remover</string>
+    <string name="chip_descricao">%1$s, %2$s. %3$s</string>
+    <plurals name="seletor_limite_atingido">
+        <item quantity="one">Limite de %1$d linha: remova-a para adicionar outra.</item>
+        <item quantity="other">Limite de %1$d linhas: remova uma para adicionar outra.</item>
+    </plurals>
+    <string name="busca_intermunicipal_sub">intermunicipal%1$s</string>
+    <plurals name="busca_operadoras">
+        <item quantity="one"> · %1$d operadora</item>
+        <item quantity="other"> · %1$d operadoras</item>
+    </plurals>
+    <plurals name="busca_variantes">
+        <item quantity="one"> · %1$d variante</item>
+        <item quantity="other"> · %1$d variantes</item>
+    </plurals>
+    <string name="guia_aviso_app_aberto">Os avisos funcionam com o app aberto. Para receber com o app fechado, ative \"Avisar quando um ônibus se aproximar\" em Configurações.</string>
+    <string name="guia_aviso_segundo_plano">Com o app fechado, os avisos continuam por até 45 minutos e chegam como notificação.</string>
+    <string name="guia_aviso_sem_permissao">Permita notificações para receber os avisos com o app fechado. Sem essa permissão, os avisos só funcionam com o app aberto.</string>
+    <string name="notif_canal_chegada">Ônibus chegando</string>
+    <string name="notif_canal_acompanhamento">Acompanhamento em segundo plano</string>
+    <string name="notif_chegada_titulo">Linha %1$s chegando</string>
+    <string name="notif_acompanhando_titulo">Acompanhando seus avisos</string>
+    <string name="notif_acompanhando_texto">Avisamos quando o ônibus chegar perto da parada</string>
+    <string name="notif_acompanhando_parar">Parar</string>
+
+    <!-- Autoatualização (só na build release; APK direto, fora da Play Store) -->
+    <string name="atualizacao_opcoes_titulo">Atualização do app</string>
+    <string name="atualizacao_opcoes_versao_instalada">Versão instalada: %1$s</string>
+    <string name="atualizacao_opcoes_status_aguardando">Aguardando Wi-Fi para baixar…</string>
+    <string name="atualizacao_opcoes_status_baixando">Baixando… %1$d%%</string>
+    <string name="atualizacao_opcoes_status_erro">Falha ao baixar: %1$s</string>
+    <string name="atualizacao_opcoes_verificando">Verificando…</string>
+    <string name="atualizacao_instalar">Instalar</string>
+    <string name="atualizacao_opcoes_baixar_forcado">Baixar e instalar agora (usa dados móveis)</string>
+    <string name="atualizacao_confirmar_titulo">Baixar pelos dados móveis?</string>
+    <string name="atualizacao_confirmar_mensagem">A atualização tem cerca de %1$s e será baixada agora, mesmo sem Wi-Fi. Isso pode consumir sua franquia de dados móveis.</string>
+    <string name="atualizacao_confirmar_baixar">Baixar</string>
+    <string name="atualizacao_confirmar_cancelar">Agora não</string>
+    <string name="atualizacao_permissao_titulo">Permitir instalar apps desconhecidos</string>
+    <string name="atualizacao_permissao_mensagem">Para instalar a atualização baixada, autorize o RioBus RJ como fonte de instalação nas configurações do sistema e volte ao app.</string>
+    <string name="atualizacao_permissao_abrir">Abrir configurações</string>
+    <string name="atualizacao_permissao_cancelar">Agora não</string>
+    <string name="notif_canal_atualizacoes">Atualizações do app</string>
+    <string name="atualizacao_notif_titulo">Atualização %1$s pronta</string>
+    <string name="atualizacao_aviso_titulo">Versão %1$s pronta para instalar</string>
+    <string name="atualizacao_aviso_texto">A atualização já foi baixada. Instalar leva poucos segundos.</string>
+    <string name="atualizacao_aviso_agora_nao">Agora não</string>
+    <string name="atualizacao_notif_texto">Toque para abrir o RioBus RJ e instalar</string>
+    <string name="atualizacao_notif_indisponivel">Esta atualização não está mais pronta. Verifique novamente em Configurações.</string>
+    <string name="atualizacao_consulta_falhou">Não foi possível consultar a atualização. Tente novamente.</string>
+    <string name="atualizacao_sem_versao">Nenhuma atualização publicada no momento.</string>
+    <string name="atualizacao_sem_candidata">Nenhuma atualização compatível disponível para esta versão.</string>
+    <string name="atualizacao_falha_titulo">Não deu para atualizar por aqui</string>
+    <string name="atualizacao_falha_mensagem">A instalação automática não funcionou neste aparelho. Baixe a versão nova pelo navegador e abra o arquivo para instalar por cima — suas linhas e configurações continuam salvas.</string>
+    <string name="atualizacao_falha_samsung">Em aparelhos Samsung, quem barra é o Bloqueador automático: desligue em Configurações › Segurança e privacidade › Bloqueador automático, instale e ligue de novo.</string>
+    <string name="atualizacao_falha_baixar">Baixar pelo navegador</string>
+    <string name="atualizacao_falha_agora_nao">Agora não</string>
+    <string name="atualizacao_opcoes_baixar_navegador">Não atualizou? Baixar pelo navegador</string>
+    <string name="atualizacao_navegador_indisponivel">Não foi possível abrir o navegador para baixar a atualização.</string>
+
+    <!-- Rodada 2: cabeçalho -->
+    <string name="cabecalho_nenhuma_linha">nenhuma linha escolhida</string>
+    <plurals name="cabecalho_consultando">
+        <item quantity="one">consultando %1$d linha</item>
+        <item quantity="other">consultando %1$d linhas</item>
+    </plurals>
+    <string name="cabecalho_ha_s">há %1$d s</string>
+    <string name="cabecalho_ha_min">há %1$d min</string>
+    <string name="cabecalho_atualizado">atualizado %1$s</string>
+    <string name="cabecalho_ultima_posicao">última posição %1$s</string>
+    <string name="cabecalho_dados_de_s">dados de %1$d s atrás</string>
+    <string name="cabecalho_dados_de_min">dados de %1$d min atrás</string>
+    <plurals name="cabecalho_parados">
+        <item quantity="one">%1$d parado</item>
+        <item quantity="other">%1$d parados</item>
+    </plurals>
+    <string name="chip_todas">Todas</string>
+    <string name="chip_todas_buscando">Todas as linhas, buscando veículos</string>
+    <plurals name="chip_todas_descricao">
+        <item quantity="one">Todas as linhas, %1$d ônibus no ar. Toque para mostrar todas</item>
+        <item quantity="other">Todas as linhas, %1$d ônibus no ar. Toque para mostrar todas</item>
+    </plurals>
+
+    <!-- Rodada 2: barra inferior e faixa de filtro -->
+    <string name="barra_linhas">Linhas</string>
+    <plurals name="barra_linhas_descricao">
+        <item quantity="one">Linhas: %1$d escolhida. Toque para mudar</item>
+        <item quantity="other">Linhas: %1$d escolhidas. Toque para mudar</item>
+    </plurals>
+    <plurals name="filtro_so_esta_linha">
+        <item quantity="one">só esta linha · %1$d no ar</item>
+        <item quantity="other">só esta linha · %1$d no ar</item>
+    </plurals>
+    <string name="filtro_ver_todas">Ver todas</string>
+    <string name="acao_voltar">Voltar</string>
+
+    <!-- Rodada 4: seletor em tela cheia -->
+    <string name="seletor_busca_voz">Buscar por voz</string>
+    <string name="seletor_busca_voz_prompt">Diga o número ou o destino da linha</string>
+    <string name="seletor_filtro_todas">Todas</string>
+    <string name="seletor_filtro_municipal">Ônibus do Rio</string>
+    <string name="seletor_filtro_brt">BRT</string>
+    <string name="seletor_filtro_intermunicipal">Intermunicipais</string>
+    <string name="seletor_no_mapa">No mapa</string>
+    <string name="seletor_medidor_desc">%1$d de %2$d linhas no mapa</string>
+    <string name="seletor_abrir_guia">Linha %1$s: abrir paradas e horários</string>
+    <string name="seletor_favoritas">Favoritas</string>
+    <string name="seletor_favoritas_dica">as que você já usou</string>
+    <string name="seletor_perto">Perto de você</string>
+    <string name="seletor_perto_dica">pontos a até 500 m</string>
+    <plurals name="seletor_resultados">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <plurals name="seletor_ver_no_mapa">
+        <item quantity="one">Ver %1$d linha no mapa</item>
+        <item quantity="other">Ver %1$d linhas no mapa</item>
+    </plurals>
+    <string name="seletor_voltar_mapa">Voltar ao mapa</string>
+
+    <!-- Rodada 4: configurações -->
+    <string name="config_titulo">Configurações</string>
+    <string name="config_secao_mapa">Mapa</string>
+    <string name="config_tema_sistema">Sistema</string>
+    <string name="config_tema_claro">Claro</string>
+    <string name="config_tema_escuro">Escuro</string>
+    <string name="config_abrir_localizacao">Abrir na minha localização</string>
+    <string name="config_abrir_localizacao_sub">senão abre onde você parou</string>
+    <string name="config_secao_notificacoes">Notificações</string>
+    <string name="config_secao_ao_vivo">Atualização ao vivo</string>
+    <string name="config_economizar_dados">Economizar dados móveis</string>
+    <string name="config_economizar_dados_sub">nos dados móveis, busca posições a cada 30 s em vez de 15 s</string>
+    <string name="config_atualizar_ao_sair">Continuar atualizando por 3 min ao sair</string>
+    <string name="config_atualizar_ao_sair_sub">mostra uma notificação enquanto atualiza; ao voltar, o mapa já abre com as posições novas</string>
+    <string name="notif_canal_ao_sair">Atualização ao sair do app</string>
+    <string name="notif_ao_sair_titulo">Atualizando os ônibus</string>
+    <string name="notif_ao_sair_texto">Por até 3 min, para o mapa abrir com as posições novas</string>
+    <string name="config_avisos">Avisar quando um ônibus se aproximar</string>
+    <string name="config_avisos_sub">nos pontos marcados no guia da linha, mesmo com o app fechado</string>
+    <string name="config_secao_dados">Dados e app</string>
+    <plurals name="config_catalogo_total">
+        <item quantity="one">%1$s linha</item>
+        <item quantity="other">%1$s linhas</item>
+    </plurals>
+    <string name="config_versao_disponivel">Versão %1$s disponível</string>
+    <string name="config_versao_instalada">instalada %1$s · %2$s</string>
+    <string name="atualizacao_opcoes_verificar_curto">Verificar</string>
+    <string name="config_secao_sobre">Sobre</string>
+    <string name="config_relatorio">Enviar relatório de erro</string>
+    <string name="config_relatorio_sub">anexa o último travamento</string>
+    <string name="config_relatorio_nenhum">Nenhum travamento registrado.</string>
+    <string name="precisao_titulo">Precisão da previsão</string>
+    <string name="precisao_sub">previsto × chegada real, medido no aparelho</string>
+    <string name="precisao_vazio">Ainda não há chegadas medidas.\n\nCom o mapa aberto e a localização ligada, o app anota a previsão dos ônibus das linhas acompanhadas até paradas à frente e confere quando eles passam por elas.</string>
+    <string name="precisao_compartilhar">Compartilhar</string>
+    <string name="precisao_zerar">Zerar</string>
+    <string name="precisao_zerar_titulo">Zerar as medições?</string>
+    <string name="precisao_zerar_mensagem">As chegadas medidas até agora serão apagadas.</string>
+    <string name="config_fontes">De onde vêm os dados</string>
+    <string name="config_fontes_sub">fontes e atraso típico de cada sistema</string>
+    <string name="config_fontes_texto">Ônibus do Rio (SPPO e sistema RIO): GPS aberto da Prefeitura do Rio (SMTR / Data.Rio), pela API ITS e pelo GTFS-RT, sob a licença CC-BY 4.0.
+
+BRT: GPS aberto do BRT Rio, pelas mesmas fontes da Prefeitura.
+
+Intermunicipais: DETRO-RJ, que costuma publicar com mais atraso que as fontes municipais.
+
+Nomes, paradas e horários vêm do GTFS oficial do Rio, baixado e validado pelo servidor do app. A posição mostrada é a última que cada fonte publicou, não uma previsão; o cabeçalho do mapa diz de quando é o dado.</string>
+    <string name="config_rodape">RioBus RJ %1$s · dados SMTR, Data.Rio e DETRO-RJ</string>
 </resources>

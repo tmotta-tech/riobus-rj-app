@@ -12,14 +12,13 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $blockedLiterals = @(
-    @{ Label = "fonte regional privada"; Value = ("de" + "tro") },
-    @{ Label = "dominio de backend privado"; Value = ("workers" + ".dev") },
-    @{ Label = "host de provedor privado"; Value = ("ex" + "all") },
-    @{ Label = "cabecalho de identificacao privado"; Value = ("X-RioBus" + "-Client") },
-    @{ Label = "variavel de backend privado"; Value = ("RIOBUS_" + "WORKER_URL") }
+    @{ Label = "endereco do servidor em producao"; Value = ("workers" + ".dev") },
+    @{ Label = "provedor da integracao privada"; Value = ("ex" + "all") },
+    @{ Label = "parametro de credencial privada"; Value = ("guid" + "Identificacao") }
 )
 $blockedRegexes = @(
-    @{ Label = "chave Google em texto claro"; Value = ("AI" + "za[0-9A-Za-z_-]{35}") }
+    @{ Label = "chave Google em texto claro"; Value = ("AI" + "za[0-9A-Za-z_-]{35}") },
+    @{ Label = "e-mail pessoal"; Value = ("[A-Za-z0-9._%+-]+@" + "(gmail|yahoo|hotmail|outlook|icloud)[.]") }
 )
 
 $commits = @(& git -C $root rev-list --all)

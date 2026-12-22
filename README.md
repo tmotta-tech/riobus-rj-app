@@ -2,72 +2,88 @@
 
 [![Validacao](https://github.com/tmotta-tech/riobus-rj-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tmotta-tech/riobus-rj-app/actions/workflows/ci.yml)
 
-App Android que mostra, em tempo real, a posição dos ônibus municipais e do BRT
-do Rio de Janeiro — direto dos feeds abertos da Prefeitura, sem intermediário.
+App Android que mostra no mapa, em tempo real, os ônibus municipais e o BRT do Rio de
+Janeiro, com um servidor em Cloudflare Workers que coleta, combina e entrega só o que o
+app pediu.
 
-Kotlin · Jetpack Compose · Coroutines · Google Maps · 124 testes unitários
+Kotlin · Jetpack Compose · TypeScript · Cloudflare Workers · GTFS e GTFS-Realtime · 1003 testes
+
+> **Prova de conceito.** Estudo pessoal de mobilidade urbana, feito com os dados abertos da
+> Prefeitura do Rio. Projeto independente, sem fins comerciais e sem vínculo com a Prefeitura,
+> com o DETRO ou com as empresas de ônibus.
+>
+> **A build é privada.** O APK e o servidor em produção não são distribuídos aqui. Este
+> repositório tem o código da versão 2.2.4, para leitura e para rodar por conta própria.
 
 ---
 
-## Escopo público
+## O que está aqui e o que ficou de fora
 
-Esta versão de portfólio usa somente os feeds abertos de SPPO, BRT e GTFS. Integrações
-privadas, infraestrutura operacional e artefatos instaláveis ficam fora deste
-repositório. O CI verifica todo o histórico para impedir que essa fronteira seja
-rompida por engano.
+| Parte | Neste repositório |
+|---|---|
+| App Android ([`RioBusRJ/`](RioBusRJ/README.md)) | Sim, completo |
+| Servidor ([`cloudflare-worker/`](cloudflare-worker/README.md)): ônibus, BRT, GTFS e autoatualização | Sim |
+| Integração dos ônibus intermunicipais (DETRO) | **Não.** Depende de um sistema de terceiros que não é de dados abertos |
+| APK, chaves, endereço do servidor em produção | Não |
 
----
+O DETRO continua aparecendo no app como uma das fontes, porque o modelo de dados e a tela
+foram feitos para três fontes. Aqui ele responde sempre "indisponível", e o resto segue
+normal: é o mesmo caminho de quando uma fonte cai de verdade.
+
+O CI examina todo o histórico para impedir que uma credencial ou um endereço privado entre
+por engano.
 
 ## O problema
 
-Os dados de GPS do Rio são públicos, mas vêm de um jeito difícil de usar num
-celular: o feed municipal devolve **a frota inteira da cidade** por janela de
-tempo, com números em formatos inconsistentes, timestamps em campos que mudam
-de nome entre versões, e às vezes um preâmbulo de HTML antes do JSON.
+Os dados de GPS do Rio são públicos, mas difíceis de usar num celular:
 
-Este app resolve isso no cliente, gastando o mínimo de dados móveis possível.
+- o **GTFS-Realtime** traz a frota inteira da cidade e nem sempre diz a linha do ônibus;
+- a **API ITS** diz a linha, mas aceita poucas consultas por minuto;
+- os horários e traçados vêm num arquivo **GTFS** de cerca de 25 MB;
+- em novembro de 2026 a Prefeitura desligou a API antiga de ônibus, e tudo teve de migrar.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  A[GTFS-Realtime<br/>frota inteira] --> C[Coletor<br/>Durable Object]
+  B[API ITS<br/>só as linhas pedidas] --> C
+  C --> D["/veiculos<br/>poucos KB por pedido"]
+  E[GTFS estático] --> F[Auditoria<br/>cobertura e validade] --> G[(R2)]
+  D --> H[App Android]
+  G --> H
+  B -. servidor fora do ar .-> H
+```
 
 ## Decisões que valem uma olhada
 
-**Parsers defensivos, guiados por payloads reais.**
-`ParseUtils` extrai o primeiro bloco JSON balanceado de uma resposta que pode vir
-com lixo antes — e distingue um `[]` legítimo de "não veio JSON nenhum". Vírgula
-decimal, epoch em string e coordenadas fora do Rio são normalizados ou descartados
-no parser, para que o resto do app trabalhe com um modelo já limpo.
+**Duas fontes incompletas viram uma boa.** O coletor soma o GTFS-RT com a ITS, traduz os
+códigos de rota e evita que um ônibus suma e volte quando o GPS chega em lote.
+[`base-nova.ts`](cloudflare-worker/src/base-nova.ts)
 
-**Expiração por quando o dado chegou, não pelo horário do GPS.**
-O feed do BRT devolve `dataHora` defasado em horas para veículos parados na
-garagem. Expirar por esse campo apagava a frota inteira na chegada; o app usa
-`recebidoEmMs`. É o tipo de detalhe que só aparece observando dados de produção.
+**Limite da origem respeitado.** As consultas à ITS têm orçamento por minuto, param sozinhas
+depois de falhas seguidas e voltam testando com uma chamada só.
+[`its-fonte.ts`](cloudflare-worker/src/its-fonte.ts)
 
-**Estado explícito por fonte.**
-Cada feed reporta `fresh`, `empty`, `stale` ou `error`. "Nenhum ônibus na rua"
-(fora do horário de operação) é um estado **diferente** de "a fonte caiu", e a
-interface mostra os dois de formas distintas — posições antigas ficam visíveis e
-atenuadas em vez de sumirem sem explicação.
+**"Nenhum ônibus" não é o mesmo que "a fonte caiu".** Cada fonte informa `fresh`, `empty`,
+`stale` ou `error`, e a tela mostra cada caso de um jeito. Na falha, a última posição boa
+continua no mapa, mais apagada.
 
-**Polling que dorme o que falta.**
-`PollingPolicy` calcula o próximo intervalo a partir do tempo restante, dobra em
-rede medida e para em background. Um `SharedFlow` acorda o laço quando algo muda
-o ritmo, para o intervalo longo não atrasar a reação.
+**Dado ruim não entra em produção.** Um GTFS novo só substitui o ativo se passar na
+auditoria de cobertura e de validade. O recusado não derruba o que está no ar.
+[`gtfs-audit.mjs`](cloudflare-worker/scripts/gtfs-audit.mjs)
 
-**GTFS estático em streaming.**
-O feed oficial tem ~25 MB. É lido em duas passagens com limites de tamanho, e
-persistido em gerações com escrita atômica e um manifesto — encerrar o app no meio
-da gravação não corrompe a busca offline.
+**Contrato testado dos dois lados.** O app e o servidor leem o mesmo arquivo de exemplo nos
+testes: mudar o formato em um só quebra o CI.
+[`contrato-veiculos-v1.json`](cloudflare-worker/test/fixtures/contrato-veiculos-v1.json)
 
-**Mensagem como dado, não como texto.**
-O ViewModel devolve `MensagemUi.CatalogoAtualizado(n)`; a camada Compose decide
-como isso se lê. O estado não carrega redação.
-
-## Privacidade
-
-Nenhum cadastro, nenhum SDK de analytics ou publicidade, nenhum identificador
-de usuário. A localização é opcional, usada só para centrar o mapa, e **nunca
-sai do aparelho**. Backup na nuvem e tráfego não criptografado estão desativados;
-o app confia apenas nas CAs do sistema. Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
+**Leitura do GTFS em partes.** O app lê o arquivo aos poucos, com limite de tamanho, e grava
+de uma vez só. Fechar o app no meio não corrompe a busca offline.
 
 ## Rodando
+
+O app compila e abre sem servidor nenhum. Nesse modo ele lê ônibus e BRT direto da API ITS da
+Prefeitura, com limite de linhas e atualização mais lenta, e sem baixar o GTFS.
 
 ```bash
 cp RioBusRJ/local.properties.example RioBusRJ/local.properties
@@ -75,15 +91,33 @@ cp RioBusRJ/local.properties.example RioBusRJ/local.properties
 cd RioBusRJ && ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-Restrinja a chave do Maps ao pacote e ao SHA-1 do seu certificado — sem isso ela
-pode ser extraída do APK e gerar cobrança na sua conta.
+Restrinja a chave do Maps ao pacote e ao SHA-1 do seu certificado. Sem isso ela pode ser
+extraída do APK e gerar cobrança na sua conta.
+
+Para usar o servidor, publique o seu a partir de
+[`cloudflare-worker/`](cloudflare-worker/README.md) e informe o endereço em
+`RIOBUS_WORKER_URL`, no `local.properties`.
+
+```bash
+cd cloudflare-worker && npm ci && npm run check
+```
+
+## Privacidade
+
+Sem cadastro, anúncio ou analytics. A localização é opcional, serve só para centralizar o
+mapa e não sai do aparelho para o servidor. Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 
 ## Fontes
 
-- Ônibus municipais: `dados.mobilidade.rio/gps/sppo`
-- BRT: `dados.mobilidade.rio/gps/brt`
+- Ônibus municipais: GTFS-Realtime e API ITS da Prefeitura do Rio
+- BRT: API ITS da Prefeitura do Rio
 - Nomes, traçados, paradas e horários: GTFS estático da SMTR, via data.rio
+
+Dados abertos da Prefeitura do Rio, sob licença CC-BY 4.0.
+
+Para a parte de engenharia de dados (coleta, histórico e indicadores), veja o
+[RioBus Dados](https://github.com/tmotta-tech/riobus-dados).
 
 ## Licença
 
-MIT — veja [LICENSE](LICENSE).
+MIT. Veja [LICENSE](LICENSE).

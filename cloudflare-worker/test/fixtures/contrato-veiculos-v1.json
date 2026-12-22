@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "veiculos": [
+    {
+      "prefixo": "A71600",
+      "latitude": -22.91078,
+      "longitude": -43.17154,
+      "velocidadeKmh": 21,
+      "timestampMs": 1789999990000,
+      "linhaCodigo": "100",
+      "direcaoGraus": 92.5,
+      "fonte": "SPPO"
+    },
+    {
+      "prefixo": "901008",
+      "latitude": -23.003937,
+      "longitude": -43.322601,
+      "velocidadeKmh": 0.8,
+      "timestampMs": 1789999980000,
+      "linhaCodigo": "22",
+      "linhaNome": "22 - ALVORADA X JARDIM OCEANICO (PARADOR) [IDA]",
+      "sentido": "ida",
+      "direcaoGraus": null,
+      "fonte": "BRT"
+    },
+    {
+      "prefixo": "RJ185124",
+      "latitude": -22.86776,
+      "longitude": -43.19778,
+      "velocidadeKmh": 32,
+      "timestampMs": 1789995600000,
+      "linhaCodigo": "100D",
+      "rotaId": 161010000,
+      "sentido": "volta",
+      "fonte": "DETRO"
+    },
+    {
+      "prefixo": "RJ185125",
+      "latitude": -22.87,
+      "longitude": -43.2,
+      "velocidadeKmh": 40,
+      "timestampMs": 1789995605000,
+      "linhaCodigo": "100D",
+      "rotaId": 161010000,
+      "sentido": "volta",
+      "fonte": "DETRO"
+    }
+  ],
+  "falhas": [],
+  "avisos": [
+    "BRT: usando ultimo snapshot valido"
+  ],
+  "statusFontes": {
+    "SPPO": {
+      "ok": true,
+      "estado": "fresh",
+      "veiculos": 1,
+      "falhas": 0,
+      "observadoEm": 1790000000000,
+      "dadosEm": 1789999990000
+    },
+    "BRT": {
+      "ok": true,
+      "estado": "stale",
+      "veiculos": 1,
+      "falhas": 0,
+      "observadoEm": 1790000000000,
+      "dadosEm": 1789999980000
+    },
+    "DETRO": {
+      "ok": true,
+      "estado": "fresh",
+      "veiculos": 2,
+      "falhas": 0,
+      "observadoEm": 1790000000000,
+      "dadosEm": 1789995605000
+    }
+  },
+  "geradoEm": 1790000001000
+}

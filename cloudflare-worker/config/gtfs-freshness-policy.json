@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "description": "Politica versionada de frescor (Gate E / Bloqueio 2). 'reference' documenta a versao atualmente aprovada usada como piso de comparacao: o snapshot de agosto (mdb-1791-202608080056), ate a Prefeitura publicar um feed mais novo que passe em todos os gates. sourceLastModified aqui e o carimbo de data/hora do snapshot na Mobility Database (o candidato de junho, mdb-1791-202606100116, tem Last-Modified real 'Wed, 10 Jun 2026 17:51:42 GMT', mais antigo que este valor, e por isso e rejeitado por este gate independentemente da cobertura de rotas).",
+  "reference": {
+    "sha256": "c3656db1f22a81f2571b72105d96a219190ae5c5e426ae76eda35e896caa3176",
+    "sourceLastModified": "2026-08-08T00:56:00Z",
+    "internalGeneratedAt": "2026-08-06T00:00:00Z",
+    "label": "snapshot mdb-1791-202608080056 (2026-08-08); dados internos gerados em 2026-08-06, conforme README_GTFS_MIGRACAO.md secao 2.2"
+  },
+  "staleAfterDays": 45
+}

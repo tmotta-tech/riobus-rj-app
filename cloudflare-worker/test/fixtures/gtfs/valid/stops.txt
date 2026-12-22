@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon
+S1,Terminal Centro,-22.9068,-43.1729
+S2,Praca XV,-22.9035,-43.1730
+S3,Gavea,-22.9796,-43.2381

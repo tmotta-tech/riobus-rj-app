@@ -25,17 +25,25 @@ sealed interface MensagemUi {
 
     data class CatalogoAtualizado(val linhas: Int) : MensagemUi
 
+    /** Checagem condicional respondeu 304: o feed já era o mais novo aprovado, nada foi baixado. */
+    data object CatalogoJaAtualizado : MensagemUi
+
     /** [motivo] vem da exceção de rede; nulo quando não há detalhe útil. */
     data class FalhaCatalogo(val motivo: String?) : MensagemUi
 
-    data object NenhumaOperadoraNova : MensagemUi
 
-    data class NovasOperadoras(val nomes: String) : MensagemUi
 
-    /** A linha não tem paradas nem horários publicados no GTFS. */
+    /** DETRO não tem paradas nem horários no GTFS. */
     data object GuiaIndisponivel : MensagemUi
 
-    data class OnibusChegando(val linhaCodigo: String, val parada: String) : MensagemUi
+    data class OnibusChegando(
+        val linhaCodigo: String,
+        val parada: String,
+        /** Mantém eventos distintos mesmo quando o texto visível coincide. */
+        val alertaId: String = "",
+        /** Minutos até o ponto pelo percurso; null quando não deu para calcular. */
+        val minutos: Int? = null
+    ) : MensagemUi
 }
 
 /**
@@ -51,17 +59,33 @@ internal fun MensagemUi.texto(context: Context): String = when (this) {
     MensagemUi.FalhaEmUmaFonte -> context.getString(R.string.msg_falha_fonte)
     is MensagemUi.CatalogoAtualizado ->
         context.resources.getQuantityString(R.plurals.msg_catalogo_atualizado, linhas, linhas)
+    MensagemUi.CatalogoJaAtualizado -> context.getString(R.string.msg_catalogo_ja_atualizado)
     is MensagemUi.FalhaCatalogo ->
         context.getString(
             R.string.msg_falha_catalogo,
             motivo ?: context.getString(R.string.msg_falha_catalogo_motivo_padrao)
         )
-    MensagemUi.NenhumaOperadoraNova -> context.getString(R.string.msg_sem_operadoras_novas)
-    is MensagemUi.NovasOperadoras -> context.getString(R.string.msg_operadoras_novas, nomes)
     MensagemUi.GuiaIndisponivel -> context.getString(R.string.msg_guia_indisponivel)
-    is MensagemUi.OnibusChegando ->
-        context.getString(R.string.msg_onibus_chegando, linhaCodigo, parada)
+    is MensagemUi.OnibusChegando -> textoChegada(context, linhaCodigo, parada, minutos)
 }
 
 /** Teto de linhas acompanhadas ao mesmo tempo. */
 internal const val LIMITE_LINHAS_ACOMPANHADAS = 10
+
+/** Linhas guardadas no grupo Favoritas do seletor. */
+internal const val MAX_FAVORITAS = 8
+
+/** "Perto de você": linhas com parada a até 500 m, no máximo seis. */
+internal const val RAIO_PERTO_METROS = 500.0
+internal const val MAX_LINHAS_PERTO = 6
+
+/** Texto do aviso de chegada — o mesmo na Snackbar e na notificação. */
+internal fun textoChegada(context: Context, linhaCodigo: String, parada: String, minutos: Int?): String {
+    // Lugar marcado sem nome de rua (DETRO): "Local marcado".
+    val lugar = parada.ifBlank { context.getString(R.string.local_marcado) }
+    return if (minutos != null) {
+        context.getString(R.string.msg_onibus_chegando_min, linhaCodigo, lugar, minutos)
+    } else {
+        context.getString(R.string.msg_onibus_chegando, linhaCodigo, lugar)
+    }
+}
